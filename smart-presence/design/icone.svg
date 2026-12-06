@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SMART PRESENCE">
+  <!-- Carré arrondi bleu ciel -->
+  <rect width="512" height="512" rx="112" fill="#7CCBF2"/>
+  <!-- Carte blanche -->
+  <rect x="72" y="124" width="368" height="264" rx="36" fill="#FFFFFF"/>
+  <!-- Trois coins de QR code (haut gauche, haut droite, bas gauche) -->
+  <g fill="#0B3A6E" fill-rule="evenodd">
+    <path d="M108 156h92v92h-92z M130 178v48h48v-48z"/>
+    <rect x="144" y="192" width="20" height="20"/>
+    <path d="M312 156h92v92h-92z M334 178v48h48v-48z"/>
+    <rect x="348" y="192" width="20" height="20"/>
+    <path d="M108 268h92v92h-92z M130 290v48h48v-48z"/>
+    <rect x="144" y="304" width="20" height="20"/>
+  </g>
+  <!-- Coche rose : présence notée -->
+  <circle cx="374" cy="374" r="88" fill="#F2709C" stroke="#FFFFFF" stroke-width="16"/>
+  <path d="M330 376l32 32 56-62" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
