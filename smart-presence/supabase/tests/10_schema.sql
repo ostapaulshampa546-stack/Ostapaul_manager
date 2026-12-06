@@ -209,3 +209,27 @@ select pg_temp.raises('année archivée : aucune présence ajoutée',
      where year_id = '20000000-0000-0000-0000-00000000000b'$q$, 'lecture seule');
 select pg_temp.raises('année archivée : aucune nouvelle carte',
   $q$select private.issue_card(id) from public.enrollments where year_id = '20000000-0000-0000-0000-00000000000b'$q$, 'archivée');
+
+-- ---------------------------------------------------------------- changement de classe après le gel
+select private.change_class(id, '40000000-0000-0000-0000-000000000002')
+from public.enrollments where matricule = '4PB-002/26-27';
+select pg_temp.ok('changement de classe après le gel : l''élève garde son matricule',
+  (select class_id = '40000000-0000-0000-0000-000000000002' from public.enrollments where matricule = '4PB-002/26-27'));
+insert into public.students (id, school_id, last_name) values
+  ('50000000-0000-0000-0000-000000000010', '10000000-0000-0000-0000-00000000000a', 'BAKAJIKA'),
+  ('50000000-0000-0000-0000-000000000011', '10000000-0000-0000-0000-00000000000a', 'MBUYI');
+insert into public.enrollments (school_id, year_id, class_id, student_id, rank, matricule) values
+  ('10000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', '40000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000010', 1, 'x'),
+  ('10000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-00000000000a', '40000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000011', 1, 'x');
+select pg_temp.ok('le numéro libéré n''est pas redonné : nouvel élève en 4PB = 4PB-006',
+  (select matricule from public.enrollments where student_id = '50000000-0000-0000-0000-000000000010') = '4PB-006/26-27');
+select pg_temp.ok('nouvel élève en 7EB = 7EB-002 (l''élève arrivé garde 4PB-002)',
+  (select matricule from public.enrollments where student_id = '50000000-0000-0000-0000-000000000011') = '7EB-002/26-27');
+select pg_temp.raises('changement vers une classe complète refusé',
+  $q$select private.change_class(id, '40000000-0000-0000-0000-000000000003') from public.enrollments where matricule = '4PB-001/26-27'$q$,
+  'Classe complète');
+select pg_temp.raises('changement vers une classe d''une autre école refusé',
+  $q$select private.change_class(id, '40000000-0000-0000-0000-0000000000b1') from public.enrollments where matricule = '4PB-001/26-27'$q$,
+  'même école');
+select pg_temp.ok('le changement de classe est inscrit au journal',
+  exists (select 1 from public.audit_log where action = 'eleve.changement_classe'));

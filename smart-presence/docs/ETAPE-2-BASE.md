@@ -1,12 +1,11 @@
 # Étape 2 — La base de données (en français simple)
 
 Fichier technique : `supabase/migrations/20261206000001_schema.sql`
-Tests (données fictives) : `supabase/tests/run.sh` — 36 vérifications réussies.
+Tests (données fictives) : `supabase/tests/run.sh` — 42 vérifications réussies.
 
 ## Nom de la base (proposition)
-**`smart-presence-ostapaul`** : nom du projet Supabase, propre à OSTAPAUL MANAGER.
-Supabase ajoute en plus un identifiant technique unique au monde (20 lettres), attribué à la création.
-Rien n'est créé tant que Paul n'a pas donné son accord.
+Choix de Paul : projet Supabase **`presence-qr-prototype`** (identifiant unique : `tdovgvvxfbjpjezufros`).
+Structure installée le 2026-12-06, base vide, vérifiée sur Postgres 17.
 
 ## Ce que la base contient
 
@@ -32,6 +31,7 @@ Rien n'est créé tant que Paul n'a pas donné son accord.
 - Humanités : `2H-PED-A-021/26-27` (2e, Humanités, option PED, section A)
 - Recalcul par classe, ordre alphabétique nom → postnom → prénom (accents et majuscules ignorés), puis gel.
 - Après le gel, un matricule ne change plus. Un nouvel élève reçoit le numéro suivant de sa classe.
+- Changement de classe après le gel : l'élève garde son matricule, et son numéro n'est jamais redonné.
 
 ## Qui voit quoi (lecture seulement depuis le navigateur)
 

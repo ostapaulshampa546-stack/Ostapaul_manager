@@ -8,6 +8,9 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Heure de retard | 07:30 par défaut, modifiable par chaque école | 2026-12-06 |
 | Colonnes du tableau | N°, Nom, Postnom, Prénom, Date, Heure, Statut, Motif | 2026-12-06 |
 | Carte | Validée (étape 1), bandeau « CARTE D'ÉLÈVE » gardé, pas de logo pour l'instant | 2026-12-06 |
+| Base de données | Projet Supabase « presence-qr-prototype » (réf. tdovgvvxfbjpjezufros) | 2026-12-06 |
+| Matricule 7EB | 7e, cycle E (éducation de base), section B : correct | 2026-12-06 |
+| Changement de classe | L'élève garde son matricule ; son numéro n'est pas redonné | 2026-12-06 |
 | Hors connexion | Oui : scans gardés sur le téléphone, affichés « À confirmer » jusqu'à l'envoi ; cartes révoquées signalées à l'envoi | 2026-12-06 |
 
 ## Encore à confirmer avec Paul
@@ -20,5 +23,8 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 - `design/maquette-carte.html` : carte CR80 recto/verso, données fictives (aperçu : `design/apercu-carte.png`)
 - Couleurs : bleu ciel `#9AD8F5` (bandeaux), bleu ciel icône `#7CCBF2`, bleu foncé `#0B3A6E` (texte), rose pâle `#FCE4EC` (fond), rose coche `#F2709C`, blanc.
 
-## Étape 2 — Base de données (en attente de validation)
-Voir `docs/ETAPE-2-BASE.md`. Nom proposé : `smart-presence-ostapaul`.
+## Étape 2 — Base de données (validée le 2026-12-06)
+Voir `docs/ETAPE-2-BASE.md`. Structure installée dans « presence-qr-prototype », vide, aucune donnée.
+
+## Encore ouvert
+- Sexe et date de naissance de l'élève : à ajouter ou non ?

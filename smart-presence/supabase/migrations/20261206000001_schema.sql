@@ -139,13 +139,14 @@ create table public.enrollments (
   id         uuid primary key default gen_random_uuid(),
   school_id  uuid not null references public.schools(id) on delete cascade,
   year_id    uuid not null references public.school_years(id) on delete cascade,
-  class_id   uuid not null references public.classes(id),
+  class_id   uuid not null references public.classes(id),          -- classe actuelle
+  numbered_class_id uuid not null references public.classes(id),   -- classe où le numéro a été donné
   student_id uuid not null references public.students(id) on delete cascade,
   rank       int  not null check (rank between 1 and 999),
   matricule  text not null,
   created_at timestamptz not null default now(),
   unique (student_id, year_id),
-  constraint enrollments_rank_unique unique (class_id, rank) deferrable initially deferred,
+  constraint enrollments_rank_unique unique (numbered_class_id, rank) deferrable initially deferred,
   constraint enrollments_matricule_unique unique (year_id, matricule) deferrable initially deferred
 );
 create index on public.enrollments (class_id);
@@ -282,7 +283,8 @@ begin
     raise exception 'Classe complète (% élèves maximum)', v_cap;
   end if;
 
-  select coalesce(max(rank), 0) + 1 into new.rank from public.enrollments where class_id = new.class_id;
+  new.numbered_class_id := new.class_id;
+  select coalesce(max(rank), 0) + 1 into new.rank from public.enrollments where numbered_class_id = new.class_id;
   new.matricule := private.format_matricule(new.class_id, new.rank);
   return new;
 end $$;
@@ -299,8 +301,8 @@ begin
     raise exception 'Année archivée : lecture seule';
   end if;
   if tg_op = 'UPDATE' and v_frozen is not null and
-     (new.rank, new.matricule, new.class_id, new.student_id, new.year_id)
-       is distinct from (old.rank, old.matricule, old.class_id, old.student_id, old.year_id) then
+     (new.rank, new.matricule, new.numbered_class_id, new.student_id, new.year_id)
+       is distinct from (old.rank, old.matricule, old.numbered_class_id, old.student_id, old.year_id) then
     raise exception 'Matricules figés pour cette année : modification impossible';
   end if;
   if tg_op = 'DELETE' and v_frozen is not null then
@@ -310,6 +312,49 @@ begin
 end $$;
 create trigger enrollments_guard before update or delete on public.enrollments
   for each row execute function private.enrollment_guard();
+
+-- Changement de classe en cours d'année.
+-- Après le gel : l'élève GARDE son matricule (décision du 2026-12-06).
+-- Avant le gel : il reçoit un numéro provisoire dans la nouvelle classe.
+create function private.enrollment_class_change() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare v_cap int; v_count int; v_school uuid; v_year uuid; v_frozen timestamptz;
+begin
+  select c.school_id, c.year_id, coalesce(c.capacity, s.max_class_size)
+    into v_school, v_year, v_cap
+  from public.classes c join public.schools s on s.id = c.school_id
+  where c.id = new.class_id
+  for update of c;
+  if v_school is distinct from old.school_id or v_year is distinct from old.year_id then
+    raise exception 'La nouvelle classe doit être dans la même école et la même année';
+  end if;
+  select count(*) into v_count from public.enrollments where class_id = new.class_id;
+  if v_count >= v_cap then
+    raise exception 'Classe complète (% élèves maximum)', v_cap;
+  end if;
+
+  select matricules_frozen_at into v_frozen from public.school_years where id = old.year_id;
+  if v_frozen is null then
+    new.numbered_class_id := new.class_id;
+    select coalesce(max(rank), 0) + 1 into new.rank from public.enrollments where numbered_class_id = new.class_id;
+    new.matricule := private.format_matricule(new.class_id, new.rank);
+  end if;
+  return new;
+end $$;
+create trigger enrollments_class_change before update of class_id on public.enrollments
+  for each row when (new.class_id is distinct from old.class_id)
+  execute function private.enrollment_class_change();
+
+create function private.change_class(p_enrollment uuid, p_class uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_school uuid; v_old uuid;
+begin
+  select school_id, class_id into v_school, v_old from public.enrollments where id = p_enrollment;
+  if v_school is null then raise exception 'Inscription introuvable'; end if;
+  update public.enrollments set class_id = p_class where id = p_enrollment;
+  perform private.log(v_school, 'eleve.changement_classe', p_enrollment::text,
+                      jsonb_build_object('de', v_old, 'vers', p_class));
+end $$;
 
 -- Recalcul : par classe, ordre alphabétique (nom, postnom, prénom), puis figé
 create function private.recalculate_matricules(p_year uuid) returns int
@@ -334,7 +379,8 @@ begin
     where e.year_id = p_year
   )
   update public.enrollments e
-     set rank = o.new_rank, matricule = private.format_matricule(e.class_id, o.new_rank::int)
+     set rank = o.new_rank, numbered_class_id = e.class_id,
+         matricule = private.format_matricule(e.class_id, o.new_rank::int)
   from ordered o where o.id = e.id;
   get diagnostics v_n = row_count;
 
