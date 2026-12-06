@@ -233,3 +233,30 @@ select pg_temp.raises('changement vers une classe d''une autre école refusé',
   'même école');
 select pg_temp.ok('le changement de classe est inscrit au journal',
   exists (select 1 from public.audit_log where action = 'eleve.changement_classe'));
+
+-- ---------------------------------------------------------------- nouvelle année : nouveau matricule
+update public.school_years set status = 'archivee', archived_at = now()
+where id = '20000000-0000-0000-0000-00000000000a';
+insert into public.school_years (id, school_id, start_year, starts_on, ends_on) values
+  ('20000000-0000-0000-0000-0000000000a2', '10000000-0000-0000-0000-00000000000a', 2027, '2027-09-01', '2028-07-01');
+insert into public.classes (id, school_id, year_id, cycle, level, section) values
+  ('40000000-0000-0000-0000-000000000005', '10000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-0000000000a2', 'P', 5, 'B');
+-- Passage en 5PB de deux élèves de 4PB (KABONGO MUKENDI avait 4PB-003, ABEDI avait 4PB-005)
+insert into public.enrollments (school_id, year_id, class_id, student_id, rank, matricule) values
+  ('10000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-0000000000a2', '40000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000003', 1, 'x'),
+  ('10000000-0000-0000-0000-00000000000a', '20000000-0000-0000-0000-0000000000a2', '40000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000007', 1, 'x');
+select private.recalculate_matricules('20000000-0000-0000-0000-0000000000a2');
+select pg_temp.ok('nouvelle année : nouveau matricule selon la nouvelle classe et l''ordre alphabétique',
+  (select string_agg(matricule, ',' order by rank) from public.enrollments
+   where year_id = '20000000-0000-0000-0000-0000000000a2') = '5PB-001/27-28,5PB-002/27-28');
+select pg_temp.ok('ABEDI (4PB-005 l''an dernier) devient 5PB-001/27-28',
+  (select matricule from public.enrollments where student_id = '50000000-0000-0000-0000-000000000007'
+     and year_id = '20000000-0000-0000-0000-0000000000a2') = '5PB-001/27-28');
+select pg_temp.ok('l''ancien matricule reste dans l''historique de l''année archivée',
+  (select matricule from public.enrollments where student_id = '50000000-0000-0000-0000-000000000003'
+     and year_id = '20000000-0000-0000-0000-00000000000a') = '4PB-003/26-27');
+select pg_temp.ok('l''identifiant interne de l''élève ne change pas (un seul élève, deux années)',
+  (select count(distinct year_id) = 2 and count(distinct student_id) = 1 from public.enrollments
+   where student_id = '50000000-0000-0000-0000-000000000003'));
+select pg_temp.raises('l''année archivée reste en lecture seule',
+  $q$update public.enrollments set rank = 50 where year_id = '20000000-0000-0000-0000-00000000000a'$q$, 'lecture seule');

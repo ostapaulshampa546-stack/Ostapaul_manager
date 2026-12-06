@@ -10,7 +10,8 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Carte | Validée (étape 1), bandeau « CARTE D'ÉLÈVE » gardé, pas de logo pour l'instant | 2026-12-06 |
 | Base de données | Projet Supabase « presence-qr-prototype » (réf. tdovgvvxfbjpjezufros) | 2026-12-06 |
 | Matricule 7EB | 7e, cycle E (éducation de base), section B : correct | 2026-12-06 |
-| Changement de classe | L'élève garde son matricule ; son numéro n'est pas redonné | 2026-12-06 |
+| Changement de classe | Pendant l'année, l'élève garde son matricule ; son numéro n'est pas redonné | 2026-12-06 |
+| Nouvelle année | Nouveau matricule à chaque année (nouvelle classe + rang alphabétique), puis figé ; l'ancien reste dans l'historique | 2026-12-06 |
 | Hors connexion | Oui : scans gardés sur le téléphone, affichés « À confirmer » jusqu'à l'envoi ; cartes révoquées signalées à l'envoi | 2026-12-06 |
 
 ## Encore à confirmer avec Paul

@@ -1,7 +1,7 @@
 # Étape 2 — La base de données (en français simple)
 
 Fichier technique : `supabase/migrations/20261206000001_schema.sql`
-Tests (données fictives) : `supabase/tests/run.sh` — 42 vérifications réussies.
+Tests (données fictives) : `supabase/tests/run.sh` — 47 vérifications réussies.
 
 ## Nom de la base (proposition)
 Choix de Paul : projet Supabase **`presence-qr-prototype`** (identifiant unique : `tdovgvvxfbjpjezufros`).
@@ -31,7 +31,8 @@ Structure installée le 2026-12-06, base vide, vérifiée sur Postgres 17.
 - Humanités : `2H-PED-A-021/26-27` (2e, Humanités, option PED, section A)
 - Recalcul par classe, ordre alphabétique nom → postnom → prénom (accents et majuscules ignorés), puis gel.
 - Après le gel, un matricule ne change plus. Un nouvel élève reçoit le numéro suivant de sa classe.
-- Changement de classe après le gel : l'élève garde son matricule, et son numéro n'est jamais redonné.
+- Changement de classe pendant l'année : l'élève garde son matricule, et son numéro n'est jamais redonné.
+- Nouvelle année : nouveau matricule (ex. `4PB-005/26-27` devient `5PB-001/27-28`). L'ancien reste dans l'historique ; l'identifiant interne ne change pas.
 
 ## Qui voit quoi (lecture seulement depuis le navigateur)
 
