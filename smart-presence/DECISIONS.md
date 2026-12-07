@@ -24,6 +24,11 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Scan hors connexion | Le téléphone garde nom + classe + empreinte des cartes (pas de photo), effacés à la déconnexion | 2026-12-07 |
 | Corrections du tableau | Secrétariat et direction corrigent ; l'enseignant écrit le motif seulement | 2026-12-07 |
 | Motif | Seulement pour une absence | 2026-12-07 |
+| Fin d'année : préparation | Secrétariat et direction : passe (par défaut), redouble, quitte l'école | 2026-12-07 |
+| Fin d'année : date | Clôture à partir du 2 juillet ; propriétaire, mot de passe + code de moins de 10 minutes | 2026-12-07 |
+| 8e EB → 1re humanités | L'élève passe, puis l'école le place dans une option après les inscriptions | 2026-12-07 |
+| Enseignants à la nouvelle année | Au choix de l'école, à la clôture (garder la classe du même nom ou non) | 2026-12-07 |
+| Validations groupées (« oui à tout ») | 4d cartes, 4e invitation 7 jours, 5a photo par défaut et durée d'affichage, 5b 30 min / 24 h / 3 jours, 5c pas de fin d'appel automatique, 6 jours sans classe (samedi, dimanche, congés) et récapitulatifs semaine / mois / élève, options des humanités en liste libre | 2026-12-07 |
 | Absent | Non scanné : à l'entrée, absent 2 h après le début des cours ; en classe, absent à la fin de l'appel ; jours passés : absent | 2026-12-07 |
 | Délai de correction | 7 jours, ensuite propriétaire et administrateurs seulement | 2026-12-07 |
 | Deux écoles | Une personne peut être dans deux écoles ; elle accepte l'invitation elle-même | 2026-12-07 |
@@ -31,7 +36,7 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Qui fait l'appel en classe | L'enseignant (ses classes seulement), l'agent de scan, le secrétariat, la direction | 2026-12-07 |
 
 ## Encore à confirmer avec Paul
-- Liste des options des humanités (proposition : liste libre, vide au départ)
+- Deuxième appel l'après-midi (étape 5c)
 - Prix : par élève ou par école
 - Impression des cartes : à la charge de l'école ou des élèves (réponse de Paul, 2026-12-07) ; SMART PRESENCE ne gère pas ce paiement
 
@@ -63,39 +68,44 @@ Voir `docs/ETAPE-4-ECOLE.md` (partie 4c). Installée dans « presence-qr-prototy
 Validé : nom et postnom en MAJUSCULES ; gel des matricules par le propriétaire seul ;
 accord photo = nom du parent + formulaire papier signé gardé par l'école (`design/formulaire-accord-photo.pdf`) ; photo 450 × 600.
 
-## Étape 4d — Impression des cartes (en attente de validation)
+## Étape 4d — Impression des cartes (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md` (partie 4d). Installée dans « presence-qr-prototype », base vide. Capture 23,
 exemple `design/exemple-planche-cartes-A4.pdf` (données fictives).
 Propositions à valider : deux façons d'imprimer (feuille A4 de 10 cartes à découper et plastifier, ou imprimante
 à cartes PVC) ; cartes seulement après le gel des matricules ; sans accord photo, une silhouette remplace la photo ;
 réimprimer une carte annule aussitôt l'ancienne.
 
-## Étape 4e — Une personne dans deux écoles (en attente de validation)
+## Étape 4e — Une personne dans deux écoles (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md` (partie 4e). Installée dans « presence-qr-prototype », base vide. Captures 24 à 26.
 Validé par Paul : un enseignant peut être dans deux écoles ; la personne doit accepter l'invitation elle-même.
 Proposé : invitation valable 7 jours ; l'école peut l'annuler ; une école ne peut pas réinitialiser le mot de passe
 ni la double authentification d'une personne qui travaille aussi ailleurs (règle déjà en place).
 
-## Étape 5a — Scan en ligne (en attente de validation)
+## Étape 5a — Scan en ligne (validée le 2026-12-07)
 Voir `docs/ETAPE-5-SCAN.md`. Installée dans « presence-qr-prototype », base vide. Captures 27 à 32.
 Proposé : 1er passage du jour retenu ; écran plein (vert, orange, bleu, rouge) avec son et vibration ;
 photo affichée pour comparer (option, environ 50 Ko par élève) ; 120 scans par minute au plus par personne.
 
-## Étape 5b — Scan sans internet (en attente de validation)
+## Étape 5b — Scan sans internet (validée le 2026-12-07)
 Voir `docs/ETAPE-5-SCAN.md` (partie 5b). Installée dans « presence-qr-prototype », base vide. Captures 33 à 35.
 Proposé : liste de l'école renouvelée toutes les 30 min (avertissement après 24 h) ; envoi automatique ;
 heure du téléphone corrigée ; scans de plus de 3 jours refusés ; signalements à l'envoi.
 
-## Étape 6 — Tableaux de présence et exports (en attente de validation)
+## Étape 6 — Tableaux de présence et exports (validée le 2026-12-07)
 Voir `docs/ETAPE-6-TABLEAUX.md`. Installée dans « presence-qr-prototype », base vide. Captures 36 à 38,
 exemples `design/exemple-tableau-presence.pdf` et `.xlsx`.
 Proposé : PDF par « Imprimer → Enregistrer en PDF » ; vue « Présences du jour » pour toute l'école ; visa de la direction sur la feuille.
 À décider : jours sans classe (week-ends, congés) ; récapitulatifs par semaine / mois / élève.
 
-## Étape 5c — Appel en classe (en attente de validation)
+## Étape 5c — Appel en classe (validée le 2026-12-07)
 Voir `docs/ETAPE-5-SCAN.md` (partie 5c). Installée dans « presence-qr-prototype », base vide. Captures 39 à 42.
 Proposé : réglage dans « Réglages » (propriétaire et administrateurs) ; pendant l'appel d'une classe, une carte d'une autre
 classe est refusée et rien n'est noté ; « Terminer l'appel » une fois par jour et par classe, après confirmation ;
 l'appel marche sans internet (liste de la classe sur le téléphone), mais « Terminer l'appel » demande internet.
 À décider : si l'appel est oublié, faut-il le terminer tout seul à une heure fixe (proposition : non, la classe reste
 « pas encore arrivé » et la direction corrige) ; un deuxième appel l'après-midi.
+
+## Étape 7 — Fin d'année (en attente de validation)
+Voir `docs/ETAPE-7-FIN-ANNEE.md`. Installée dans « presence-qr-prototype », base vide. Captures 43 à 45.
+À faire ensuite : récapitulatifs semaine / mois / élève et jours sans classe (validés, pas encore construits) ;
+consulter une année archivée.

@@ -300,3 +300,23 @@ body:has(.scan) header, body:has(.scan) footer { display: none; }
   background: var(--ciel); border-radius: 12px; text-decoration: none; }
 .appel-classes strong { font-size: 1.4rem; grid-row: span 2; }
 .appel-classes small { color: var(--gris); } .appel-classes small.fait { color: #15803d; font-weight: 700; }
+
+/* Étape 7 : fin d'année */
+.fin-classes, .fin-effectifs, .fin-eleves { list-style: none; margin: 8px 0; padding: 0; }
+.fin-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.fin-classes a { display: block; padding: 10px; background: var(--ciel); border-radius: 10px; text-decoration: none; text-align: center; }
+.fin-classes strong { display: block; font-size: 1.2rem; } .fin-classes span { color: var(--gris); font-size: .9rem; }
+.fin-effectifs li { display: flex; justify-content: space-between; padding: 8px 6px; border-bottom: 1px solid #e3eef7; }
+.fin-effectifs li.trop { color: #b91c1c; font-weight: 700; }
+.fin-eleves li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; border-bottom: 1px solid #e3eef7; }
+.fin-eleves li > div:first-child { flex: 1 1 200px; } .fin-eleves small { display: block; color: var(--gris); }
+.fin-eleves li.redouble strong { color: #c2410c; } .fin-eleves li.quitte strong { color: #b91c1c; text-decoration: line-through; }
+.fin-choix { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 4px; flex: 1 1 100%; }
+.fin-choix button { min-height: 44px; padding: 0 6px; font-size: .9rem; border: 2px solid var(--ciel-fort); border-radius: 10px; background: var(--blanc);
+  font: inherit; font-weight: 700; cursor: pointer; }
+.fin-choix button.choisi { background: var(--fonce); color: var(--blanc); border-color: var(--fonce); }
+.cloture { border: 2px solid var(--rouge); border-radius: 12px; padding: 14px; background: #fff5f5; }
+.cloture ol { padding-left: 20px; }
+.placer { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.placer select { min-height: 44px; padding: 0 8px; border: 2px solid #c7d6e6; border-radius: 10px; font: inherit; }
+ul.message { padding-left: 28px; }
