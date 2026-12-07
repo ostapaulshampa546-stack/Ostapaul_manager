@@ -6,8 +6,11 @@ do $$ begin
 end $$;
 create schema if not exists auth;
 create schema if not exists extensions;
-create table if not exists auth.users (id uuid primary key default gen_random_uuid(), created_at timestamptz default now());
+create table if not exists auth.users (id uuid primary key default gen_random_uuid(), created_at timestamptz default now(),
+  raw_app_meta_data jsonb default '{}'::jsonb);
 create table if not exists auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade);
+create table if not exists auth.mfa_factors (id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade, status text not null default 'verified');
 -- Comme Supabase : jeton de connexion (sub = utilisateur, aal = niveau : aal2 = double authentification faite)
 create or replace function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;

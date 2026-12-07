@@ -32,7 +32,7 @@ input[aria-invalid=true] { border-color: var(--rouge); }
 .bouton {
   display: block; width: 100%; margin-top: 20px; min-height: 56px; font-size: 1.15rem; font-weight: 800;
   border: 0; border-radius: 12px; background: var(--fonce); color: var(--blanc); cursor: pointer; text-align: center;
-  text-decoration: none; line-height: 56px; padding: 0 12px;
+  text-decoration: none; line-height: 1.3; padding: 16px 12px;
 }
 .bouton:disabled { opacity: .45; cursor: not-allowed; }
 .bouton.secondaire { background: var(--ciel); color: var(--fonce); }
@@ -76,3 +76,20 @@ fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { font-weight: 700;
 .tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .tuiles a { display: block; background: var(--ciel); border-radius: 12px; padding: 14px 10px; text-align: center; text-decoration: none; font-weight: 800; min-height: 64px; }
 .fil { font-size: .95rem; margin: 0 0 10px; } .fil a { font-weight: 600; }
+
+/* Étape 4b — équipe */
+.bouton.danger { background: var(--rouge); color: var(--blanc); }
+.confirmation { background: #fff4e0; border-left: 6px solid var(--ambre); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.confirmation p { margin: 0 0 8px; color: var(--fonce); }
+.pastille { display: inline-block !important; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+.pastille.attente { background: #fff4e0; color: var(--ambre) !important; }
+.provisoire { display: flex; gap: 14px; justify-content: center; font: 800 2rem/1.2 ui-monospace, Menlo, Consolas, monospace;
+  color: var(--fonce); background: var(--blanc); border: 3px dashed var(--ciel-fort); border-radius: 12px; padding: 14px 8px; margin: 6px 0 14px; letter-spacing: 1px; }
+.roles { display: grid; gap: 8px; }
+.roles label { margin: 0; }
+.roles input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.roles span { display: block; padding: 10px 14px; border: 2px solid var(--ciel-fort); border-radius: 12px; background: var(--blanc); }
+.roles span small { display: block; color: var(--gris); font-weight: 400; margin-top: 2px; }
+.roles input:checked + span { border-color: var(--fonce); background: #eaf6fd; box-shadow: inset 0 0 0 2px var(--fonce); }
+.roles input:focus-visible + span { outline: 3px solid var(--fonce); outline-offset: 2px; }
+@media print { .bandeau, .bouton, .case, .liens, .fil { display: none !important; } }

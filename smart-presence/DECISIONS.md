@@ -17,6 +17,7 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Double authentification perdue | Retirée seulement par un autre administrateur (niveau 1) ou par SMART PRESENCE (niveau 3), jamais par un code de secours | 2026-12-07 |
 | Limites | 5 erreurs / 15 min par numéro ; 30 / 15 min par adresse ; 3 inscriptions / h par appareil ; 20 / h par adresse | 2026-12-07 |
 | Anti-robot | Cloudflare Turnstile (gratuit) | 2026-12-07 |
+| Arrivée dans l'équipe | L'administrateur crée le compte (numéro, nom, rôle) ; mot de passe provisoire affiché une fois, à changer à la première connexion | 2026-12-07 |
 | Hors connexion | Oui : scans gardés sur le téléphone, affichés « À confirmer » jusqu'à l'envoi ; cartes révoquées signalées à l'envoi | 2026-12-06 |
 
 ## Encore à confirmer avec Paul
@@ -39,5 +40,10 @@ Voir `docs/ETAPE-3-COMPTES.md`. Installée dans « presence-qr-prototype », bas
 Application dans `app/`, captures dans `design/ecrans/`. Pas encore en ligne.
 
 
-## Étape 4a — École, réglages, options, classes (en attente de validation)
+## Étape 4a — École, réglages, options, classes (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md`. Installée dans « presence-qr-prototype », base vide. Captures 10 à 13 dans `design/ecrans/`.
+
+## Étape 4b — Équipe de l'école (en attente de validation)
+Voir `docs/ETAPE-4-ECOLE.md` (partie 4b). Installée dans « presence-qr-prototype », base vide. Captures 14 à 18.
+Propositions à valider : mot de passe provisoire de 12 chiffres valable 72 h ; qui gère qui ;
+textes d'aide des rôles ; un numéro qui a déjà un compte ne peut pas encore être ajouté à une 2e école.

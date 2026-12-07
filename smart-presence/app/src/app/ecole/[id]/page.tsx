@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <a href={`/ecole/${id}/classes`}>Ajouter des classes</a>
           <a href={`/ecole/${id}/options`}>Options des humanités</a>
           <a href={`/ecole/${id}/reglages`}>Réglages</a>
-          <a aria-disabled="true" style={{ opacity: 0.5 }} title="Prochaine étape">Équipe (bientôt)</a>
+          <a href={`/ecole/${id}/equipe`}>Équipe</a>
         </div>
       )}
 

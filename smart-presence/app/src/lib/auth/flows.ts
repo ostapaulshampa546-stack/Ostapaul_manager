@@ -102,7 +102,13 @@ export async function login(deps: AuthDeps, ctx: RequestContext, input: LoginInp
   const limit = await deps.rateCheck("connexion", phone, ctx.deviceHash, ctx.ipHash);
   if (!limit.allowed) return { ok: false, error: MESSAGES.blocked(limit.retryAfterSeconds) };
 
-  const success = await deps.signIn(loginIdForPhone(phone), input.password).catch(() => false);
+  const loginId = loginIdForPhone(phone);
+  let success = await deps.signIn(loginId, input.password).catch(() => false);
+  // Mot de passe provisoire (12 chiffres) tapé avec des espaces ou des tirets : même tentative
+  const digits = input.password.replace(/[\s-]/g, "");
+  if (!success && digits !== input.password && /^\d{12}$/.test(digits)) {
+    success = await deps.signIn(loginId, digits).catch(() => false);
+  }
   await deps.recordAttempt("connexion", phone, ctx.deviceHash, ctx.ipHash, success);
   return success ? { ok: true } : { ok: false, error: MESSAGES.badLogin };
 }

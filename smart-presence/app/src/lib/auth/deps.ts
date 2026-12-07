@@ -51,7 +51,10 @@ export function realDeps(): AuthDeps {
     consumeRecoveryCode: (phone, hash) =>
       rpc<string | null>("sp_srv_consume_recovery_code", { p_phone: phone, p_code_hash: hash }),
     setPassword: async (userId, password) => {
-      const { error } = await adminClient().auth.admin.updateUserById(userId, { password });
+      // Mot de passe choisi par la personne : le drapeau « provisoire » est effacé
+      const { error } = await adminClient().auth.admin.updateUserById(userId, {
+        password, app_metadata: { must_change_password: false, temp_password_until: null },
+      });
       if (error) throw new Error(error.message);
     },
     revokeSessions: async (userId) => { await rpc("sp_srv_revoke_sessions", { p_user: userId }); },
