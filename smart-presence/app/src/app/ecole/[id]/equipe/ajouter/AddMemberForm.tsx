@@ -23,12 +23,30 @@ export function AddMemberForm({ school, roles }: { school: { id: string; name: s
     );
   }
 
+  if (state.invited) {
+    return (
+      <div className="carte">
+        <p className="fil"><a href={`/ecole/${school.id}`}>{school.name}</a> › <a href={`/ecole/${school.id}/equipe`}>Équipe</a></p>
+        <h1>Invitation envoyée</h1>
+        <p className="message ok">
+          Ce numéro a déjà un compte SMART PRESENCE (la personne travaille sans doute dans une autre école).
+        </p>
+        <p>
+          <strong>{state.invited.fullName}</strong> doit accepter l&apos;invitation depuis son compte. Elle garde son mot de
+          passe. Tant qu&apos;elle n&apos;a pas accepté, elle n&apos;a aucun accès à {school.name}. L&apos;invitation est valable 7 jours.
+        </p>
+        <a className="bouton" href={`/ecole/${school.id}/equipe/ajouter`}>Ajouter une autre personne</a>
+        <div className="liens"><a href={`/ecole/${school.id}/equipe`}>Retour à l&apos;équipe</a></div>
+      </div>
+    );
+  }
+
   const chosen = state.values?.role ?? "enseignant";
   return (
     <form className="carte" action={action} noValidate>
       <p className="fil"><a href={`/ecole/${school.id}`}>{school.name}</a> › <a href={`/ecole/${school.id}/equipe`}>Équipe</a></p>
       <h1>Ajouter une personne</h1>
-      <p className="sous-titre">Vous créez son compte. Elle recevra de vous un mot de passe provisoire.</p>
+      <p className="sous-titre">Vous créez son compte. Elle recevra de vous un mot de passe provisoire. Si elle a déjà un compte (autre école), elle recevra une invitation.</p>
       <input type="hidden" name="school" value={school.id} />
       <Field name="fullName" label="Nom complet" placeholder="Ex. : Marie MUKENDI" maxLength={120}
              error={err("fullName")} defaultValue={state.values?.fullName} />

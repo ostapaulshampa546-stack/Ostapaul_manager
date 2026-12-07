@@ -15,3 +15,18 @@ export async function loadMembers(schoolId: string): Promise<{ members: Member[]
   if (error) return null;
   return { members: (data ?? []) as Member[], me: user.id };
 }
+
+export type PendingInvite = { invite_id: string; full_name: string; phone: string; role: string; created_at: string; expires_at: string };
+
+/** Invitations en attente (personnes déjà inscrites dans une autre école). */
+export async function loadSchoolInvites(schoolId: string): Promise<PendingInvite[]> {
+  const { data } = await (await sessionClient()).rpc("list_school_invites", { p_school: schoolId });
+  return (data ?? []) as PendingInvite[];
+}
+
+export type MyInvite = { invite_id: string; school_name: string; role: string; invited_by: string | null; created_at: string };
+
+export async function loadMyInvites(): Promise<MyInvite[]> {
+  const { data } = await (await sessionClient()).rpc("my_school_invites");
+  return (data ?? []) as MyInvite[];
+}

@@ -4,6 +4,8 @@ import { ROLE_LABELS } from "@/lib/school/labels";
 import { adminClient, sessionClient } from "@/lib/supabase/server";
 import { signOutAction } from "../actions/auth";
 import { NewCodes } from "./NewCodes";
+import { AnswerInvite } from "@/components/InviteButtons";
+import { loadMyInvites } from "@/lib/team/data";
 
 export const metadata = { title: "Mon compte — SMART PRESENCE" };
 export const dynamic = "force-dynamic";
@@ -15,12 +17,13 @@ export default async function Page() {
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") redirect("/connexion/code");
 
-  const [{ data: profile }, { data: notifications }, { data: codesLeft }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: notifications }, { data: codesLeft }, { data: memberships }, invites] = await Promise.all([
     supabase.from("profiles").select("full_name, phone").eq("user_id", user.id).maybeSingle(),
     supabase.from("notifications").select("id, message, created_at").is("read_at", null)
       .order("created_at", { ascending: false }).limit(10),
     adminClient().rpc("sp_srv_recovery_codes_left", { p_user: user.id }),
     supabase.from("school_members").select("role, school_id, schools(name)").eq("user_id", user.id).eq("active", true),
+    loadMyInvites(),
   ]);
   const schools = (memberships ?? []).map((m) => ({
     id: m.school_id, role: m.role,
@@ -50,6 +53,19 @@ export default async function Page() {
         <p className="message attention">Il vous reste peu de codes de secours. Générez-en de nouveaux.</p>
       )}
 
+      {invites.length > 0 && (
+        <section className="groupe">
+          <h2>Invitations</h2>
+          {invites.map((i) => (
+            <div key={i.invite_id} className="invitation-recue">
+              <p><strong>{i.school_name}</strong> vous invite comme <strong>{ROLE_LABELS[i.role] ?? i.role}</strong>
+                {i.invited_by ? <> (de la part de {i.invited_by})</> : null}.</p>
+              <p className="aide">Si vous ne connaissez pas cette école, refusez.</p>
+              <AnswerInvite invite={i.invite_id} />
+            </div>
+          ))}
+        </section>
+      )}
       {schools.length > 0 && (
         <section className="groupe">
           <h2>Mes écoles</h2>

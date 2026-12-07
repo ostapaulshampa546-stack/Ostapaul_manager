@@ -11,6 +11,8 @@ export type TeamFormState = {
   error?: string | null; field?: string; ok?: string | null;
   /** Mot de passe provisoire : affiché une seule fois, jamais gardé */
   tempPassword?: string; person?: { fullName: string; phone: string };
+  /** Numéro déjà inscrit : invitation envoyée, la personne doit accepter */
+  invited?: { fullName: string; phone: string };
   codes?: string[]; next?: string;
   values?: { fullName?: string; phone?: string; role?: string };
 };
@@ -43,6 +45,7 @@ export async function addMemberAction(_: TeamFormState, f: FormData): Promise<Te
     const r = await addMember(realTeamDeps(), serverEnv.hmacSecret, { school, ...values });
     if (!r.ok) return { error: r.error, field: r.field, values };
     refresh(school);
+    if ("invited" in r) return { invited: { fullName: r.fullName, phone: r.phone } };
     return { tempPassword: r.password, person: { fullName: r.fullName, phone: r.phone } };
   } catch (e) {
     console.error("[ajout-membre]", e instanceof Error ? e.message : "erreur");
@@ -127,4 +130,25 @@ export async function firstPasswordAction(_: TeamFormState, f: FormData): Promis
     console.error("[premier-mot-de-passe]", e instanceof Error ? e.message : "erreur");
     return { error: SERVER };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Invitation dans une 2e école (étape 4e)
+export async function cancelInviteAction(_: TeamFormState, f: FormData): Promise<TeamFormState> {
+  const school = text(f, "school"); const invite = text(f, "invite");
+  if (!UUID.test(school) || !UUID.test(invite)) return { error: "Invitation inconnue." };
+  const error = await call("cancel_school_invite", { p_invite: invite });
+  if (error) return { error };
+  refresh(school);
+  return { ok: "Invitation annulée." };
+}
+
+export async function answerInviteAction(_: TeamFormState, f: FormData): Promise<TeamFormState> {
+  const invite = text(f, "invite"); const accept = text(f, "answer") === "oui";
+  if (!UUID.test(invite)) return { error: "Invitation inconnue." };
+  const { data, error } = await (await sessionClient()).rpc("answer_school_invite", { p_invite: invite, p_accept: accept });
+  if (error) return { error: friendlyDbError(error.message) };
+  revalidatePath("/accueil");
+  if (accept && typeof data === "string" && UUID.test(data)) redirect(`/ecole/${data}`);
+  return { ok: accept ? "Invitation acceptée." : "Invitation refusée." };
 }

@@ -10,7 +10,7 @@ const SECRET = "secret-de-test-fictif-0123456789abcdef";
 const SCHOOL = "11111111-1111-1111-1111-111111111111";
 
 /** Faux Supabase (données fictives) : la « base » refuse ce qu'elle refuserait vraiment. */
-function fakeTeam(opts: { refuse?: string; failProfile?: boolean } = {}) {
+function fakeTeam(opts: { refuse?: string; failProfile?: boolean; refuseInvite?: string } = {}) {
   const users = new Map<string, { id: string; password: string; meta: AppMeta }>();
   const log: string[] = [];
   const invites = new Map<string, { phone: string; full_name: string }>();
@@ -19,6 +19,10 @@ function fakeTeam(opts: { refuse?: string; failProfile?: boolean } = {}) {
     authorizeNewMember: async (_s, phone, fullName) => {
       if (opts.refuse) throw new DbRefusal(opts.refuse);
       const id = `inv${++n}`; invites.set(id, { phone, full_name: fullName }); return id;
+    },
+    inviteExistingMember: async (_s, phone) => {
+      if (opts.refuseInvite) throw new DbRefusal(opts.refuseInvite);
+      log.push(`invité ${phone}`); return "invitation";
     },
     authorizePasswordReset: async (_s, target) => {
       if (opts.refuse) throw new DbRefusal(opts.refuse);
@@ -73,17 +77,30 @@ describe("ajout d'un membre", () => {
     const f = fakeTeam();
     const r = await addMember(f.deps, SECRET, input);
     expect(r).toMatchObject({ ok: true, phone: "+243971234567", fullName: "Enseignant Fictif" });
-    if (!r.ok) return;
+    if (!r.ok || "invited" in r) throw new Error("attendu : compte créé");
     const u = f.users.get("243971234567@telephone.smartpresence.invalid")!;
     expect(u.password).toBe(r.password);
     expect(u.meta.must_change_password).toBe(true);
     expect(f.log.some((l) => l.startsWith("rattaché"))).toBe(true);
   });
 
-  it("refus de la base (droits, numéro déjà pris) : message montré, rien n'est créé", async () => {
-    const f = fakeTeam({ refuse: "Ce numéro a déjà un compte SMART PRESENCE" });
-    expect(await addMember(f.deps, SECRET, input)).toEqual({ ok: false, error: "Ce numéro a déjà un compte SMART PRESENCE" });
+  it("refus de la base (droits) : message montré, rien n'est créé", async () => {
+    const f = fakeTeam({ refuse: "Vous ne pouvez pas ajouter une personne avec ce rôle" });
+    expect(await addMember(f.deps, SECRET, input)).toEqual({ ok: false, error: "Vous ne pouvez pas ajouter une personne avec ce rôle" });
     expect(f.users.size).toBe(0);
+  });
+
+  it("numéro déjà inscrit (autre école) : invitation, aucun compte ni mot de passe créé", async () => {
+    const f = fakeTeam({ refuse: "Ce numéro a déjà un compte SMART PRESENCE" });
+    const r = await addMember(f.deps, SECRET, input);
+    expect(r).toEqual({ ok: true, invited: true, phone: "+243971234567", fullName: "Enseignant Fictif" });
+    expect(f.users.size).toBe(0);
+    expect(f.log).toEqual(["invité +243971234567"]);
+  });
+
+  it("invitation refusée par la base (déjà membre) : message montré", async () => {
+    const f = fakeTeam({ refuse: "Ce numéro a déjà un compte SMART PRESENCE", refuseInvite: "Cette personne fait déjà partie de l'équipe" });
+    expect(await addMember(f.deps, SECRET, input)).toMatchObject({ ok: false, error: "Cette personne fait déjà partie de l'équipe" });
   });
 
   it("rôle propriétaire ou inconnu refusé avant tout appel", async () => {

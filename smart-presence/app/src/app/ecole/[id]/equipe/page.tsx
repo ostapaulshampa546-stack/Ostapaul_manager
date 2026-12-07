@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { loadSchool } from "@/lib/school/data";
 import { ROLE_LABELS } from "@/lib/school/labels";
 import { formatPhone } from "@/lib/security/phone";
-import { loadMembers } from "@/lib/team/data";
+import { loadMembers, loadSchoolInvites } from "@/lib/team/data";
+import { CancelInvite } from "@/components/InviteButtons";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Équipe — SMART PRESENCE" };
@@ -13,6 +14,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!v || !v.canManage) notFound();
   const team = await loadMembers(id);
   if (!team) notFound();
+  const invites = await loadSchoolInvites(id);
   const active = team.members.filter((m) => m.active);
   const inactive = team.members.filter((m) => !m.active);
 
@@ -36,6 +38,24 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <p className="sous-titre">{active.length} personne(s) ont accès à l&apos;école.</p>
       <a className="bouton" href={`/ecole/${id}/equipe/ajouter`}>Ajouter une personne</a>
       <section className="groupe">{active.map(row)}</section>
+      {invites.length > 0 && (
+        <section className="groupe">
+          <h2>Invitations en attente</h2>
+          <p className="aide">Ces personnes ont déjà un compte (autre école). Elles doivent accepter depuis leur compte.</p>
+          {invites.map((i) => (
+            <div key={i.invite_id} className="classe invitation">
+              <div>
+                <strong>{i.full_name}</strong>
+                <small>{ROLE_LABELS[i.role] ?? i.role} · {formatPhone(i.phone)}</small>
+                <small className="pastille attente">
+                  Valable jusqu&apos;au {new Date(i.expires_at).toLocaleDateString("fr-FR", { timeZone: "Africa/Kinshasa" })}
+                </small>
+              </div>
+              <CancelInvite school={id} invite={i.invite_id} />
+            </div>
+          ))}
+        </section>
+      )}
       {inactive.length > 0 && (
         <section className="groupe">
           <h2>Accès retiré</h2>

@@ -22,6 +22,8 @@ export function realTeamDeps(): TeamDeps {
   return {
     authorizeNewMember: (school, phone, fullName, role) =>
       asUser("authorize_new_member", { p_school: school, p_phone: phone, p_full_name: fullName, p_role: role }),
+    inviteExistingMember: (school, phone, fullName, role) =>
+      asUser("invite_existing_member", { p_school: school, p_phone: phone, p_full_name: fullName, p_role: role }),
     authorizePasswordReset: (school, target) =>
       asUser("authorize_member_password_reset", { p_school: school, p_target: target }),
     authorizeMfaReset: (school, target) =>

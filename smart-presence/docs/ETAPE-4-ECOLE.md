@@ -144,3 +144,20 @@ Tests : 246 vérifications dans la base + 71 tests du code serveur, tous réussi
 - « Annuler la carte » sur la fiche de l'élève : la carte ne marche plus, sans en imprimer une nouvelle.
 - Les cartes expirent à la fin de l'année scolaire. Un élève parti n'a plus de carte.
 - Au plus 200 cartes par impression et 2 000 par heure et par école.
+
+---
+
+# Étape 4e — Une personne dans deux écoles
+
+Installée dans « presence-qr-prototype » (base vide). Pas encore en ligne.
+Fichiers : `supabase/migrations/20261207000009_join_invites.sql`, `app/src/components/InviteButtons.tsx`.
+Tests : 273 vérifications dans la base + 73 tests du code serveur, tous réussis.
+
+- « Ajouter une personne » avec un numéro qui a **déjà un compte** → pas de nouveau compte : une **invitation** est envoyée.
+- La personne la voit sur sa page « Mon compte » : « L'école X vous invite comme Enseignant » → **Accepter** ou **Refuser**.
+  Tant qu'elle n'a pas accepté, elle n'a aucun accès. Elle garde son mot de passe et sa double authentification.
+- Valable 7 jours. L'école voit les « Invitations en attente » dans son équipe et peut les annuler.
+- Le propriétaire et les administrateurs de l'école sont prévenus de la réponse. Tout est inscrit au journal.
+- Un rôle par école : on peut être enseignant dans une école et secrétariat dans l'autre.
+- Sécurité : une école ne peut pas réinitialiser le mot de passe ni la double authentification d'une personne qui
+  travaille aussi dans une autre école (il faut ses codes de secours, ou SMART PRESENCE).

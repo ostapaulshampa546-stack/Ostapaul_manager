@@ -24,6 +24,8 @@ export interface TeamDeps {
   authorizeNewMember(school: string, phone: string, fullName: string, role: MemberRole): Promise<string>;
   authorizePasswordReset(school: string, target: string): Promise<string>;
   authorizeMfaReset(school: string, target: string): Promise<string>;
+  /** Le numéro a déjà un compte : invitation que la personne doit accepter (2e école) */
+  inviteExistingMember(school: string, phone: string, fullName: string, role: MemberRole): Promise<string>;
   // appels serveur, seulement après une autorisation
   inviteDetails(invite: string): Promise<{ phone: string; full_name: string } | null>;
   createAuthUser(loginId: string, password: string, meta: AppMeta): Promise<string>;
@@ -87,8 +89,10 @@ async function refusal<T>(p: Promise<T>): Promise<{ ok: true; value: T } | Failu
 // ---------------------------------------------------------------------------
 export type AddMemberInput = { school: string; phone: string; fullName: string; role: string };
 export type TempPasswordResult = { ok: true; password: string; phone: string; fullName: string };
+export type InvitedResult = { ok: true; invited: true; phone: string; fullName: string };
+export const ALREADY_HAS_ACCOUNT = /déjà un compte/;
 
-export async function addMember(deps: TeamDeps, secret: string, input: AddMemberInput): Promise<TempPasswordResult | Failure> {
+export async function addMember(deps: TeamDeps, secret: string, input: AddMemberInput): Promise<TempPasswordResult | InvitedResult | Failure> {
   const fullName = input.fullName.trim().replace(/\s+/g, " ");
   if (fullName.length < 2 || fullName.length > 120) {
     return { ok: false, error: "Écrivez le nom complet (2 caractères au moins).", field: "fullName" };
@@ -99,8 +103,15 @@ export async function addMember(deps: TeamDeps, secret: string, input: AddMember
     return { ok: false, error: "Choisissez le rôle.", field: "role" };
   }
 
-  const auth = await refusal(deps.authorizeNewMember(input.school, phone, fullName, input.role as MemberRole));
-  if (!auth.ok) return auth;
+  const role = input.role as MemberRole;
+  const auth = await refusal(deps.authorizeNewMember(input.school, phone, fullName, role));
+  if (!auth.ok) {
+    // Numéro déjà inscrit (personne d'une autre école) : on l'invite, elle accepte depuis son compte
+    if (!ALREADY_HAS_ACCOUNT.test(auth.error)) return auth;
+    const inv = await refusal(deps.inviteExistingMember(input.school, phone, fullName, role));
+    if (!inv.ok) return { ...inv, field: undefined };
+    return { ok: true, invited: true, phone, fullName };
+  }
   const invite = auth.value;
 
   try {

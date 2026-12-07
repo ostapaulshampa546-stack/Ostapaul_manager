@@ -23,7 +23,7 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 ## Encore à confirmer avec Paul
 - Liste des options des humanités (proposition : liste libre, vide au départ)
 - Prix : par élève ou par école
-- Qui paie l'impression des cartes
+- Impression des cartes : à la charge de l'école ou des élèves (réponse de Paul, 2026-12-07) ; SMART PRESENCE ne gère pas ce paiement
 
 ## Étape 1 — Identité visuelle (validée le 2026-12-06)
 - `design/icone.svg` : icône (aperçu : `design/apercu-icone.png`)
@@ -46,7 +46,7 @@ Voir `docs/ETAPE-4-ECOLE.md`. Installée dans « presence-qr-prototype », base 
 ## Étape 4b — Équipe de l'école (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md` (partie 4b). Installée dans « presence-qr-prototype », base vide. Captures 14 à 18.
 Validé : mot de passe provisoire de 12 chiffres valable 72 h ; qui gère qui ; textes d'aide des rôles.
-Encore ouvert : ajouter à une 2e école un numéro qui a déjà un compte (enseignant dans deux écoles).
+Réglé ensuite (étape 4e) : une personne peut travailler dans deux écoles, par invitation qu'elle accepte.
 
 ## Étape 4c — Élèves et photos (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md` (partie 4c). Installée dans « presence-qr-prototype », base vide. Captures 19 à 22.
@@ -59,3 +59,9 @@ exemple `design/exemple-planche-cartes-A4.pdf` (données fictives).
 Propositions à valider : deux façons d'imprimer (feuille A4 de 10 cartes à découper et plastifier, ou imprimante
 à cartes PVC) ; cartes seulement après le gel des matricules ; sans accord photo, une silhouette remplace la photo ;
 réimprimer une carte annule aussitôt l'ancienne.
+
+## Étape 4e — Une personne dans deux écoles (en attente de validation)
+Voir `docs/ETAPE-4-ECOLE.md` (partie 4e). Installée dans « presence-qr-prototype », base vide. Captures 24 à 26.
+Validé par Paul : un enseignant peut être dans deux écoles ; la personne doit accepter l'invitation elle-même.
+Proposé : invitation valable 7 jours ; l'école peut l'annuler ; une école ne peut pas réinitialiser le mot de passe
+ni la double authentification d'une personne qui travaille aussi ailleurs (règle déjà en place).

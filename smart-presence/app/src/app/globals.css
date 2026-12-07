@@ -177,3 +177,12 @@ fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { font-weight: 700;
   .planches > div:last-child > .page-a4:last-child, .planches > div:last-child > .page-cr80:last-child { break-after: auto; }
   .accord:last-child { break-after: auto !important; }
 }
+
+/* Étape 4e : invitations (2e école) */
+.invitation { align-items: center; gap: 8px; }
+.invitation form { flex: none; }
+.bouton.petit { width: auto; padding: 8px 12px; font-size: .9rem; margin: 0; }
+.invitation-recue { border: 2px solid var(--ciel, #9AD8F5); border-radius: 12px; padding: 12px; margin: 8px 0; }
+.invitation-recue p { margin: 0 0 6px; }
+.choix-invitation { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choix-invitation .message { grid-column: 1 / -1; }
