@@ -113,5 +113,34 @@ Tests : 227 vérifications dans la base + 68 tests du code serveur, tous réussi
 - Les parents retirent leur accord → la photo est **effacée**.
 - Une nouvelle photo remplace l'ancienne, qui est effacée.
 
+## Formulaire d'accord photo (papier)
+- Page « Formulaires d'accord photo » d'une classe : un formulaire prérempli (nom, classe, année) pour chaque élève
+  sans accord, deux par feuille A4. Page « formulaire vierge » de l'école aussi.
+- Le parent coche « J'accepte » ou « Je refuse », signe ; l'école garde le papier et saisit le nom du parent.
+
 ## Pour l'audit de sécurité
 - Revérifier sur le vrai service qu'aucune règle d'accès ne permet de lire l'espace « photos-eleves » (vérifié : aucune).
+
+---
+
+# Étape 4d — Impression des cartes
+
+Installée dans « presence-qr-prototype » (base vide). Pas encore en ligne.
+Fichiers : `supabase/migrations/20261207000008_cards.sql`, `app/src/lib/cards/qr.ts`, `app/src/components/CardFaces.tsx`,
+`app/src/app/ecole/[id]/classe/[classId]/cartes/`, `app/src/app/actions/cards.ts`.
+Tests : 246 vérifications dans la base + 71 tests du code serveur, tous réussis.
+
+## Imprimer
+- Page d'une classe → « Imprimer les cartes » : « élèves sans carte » (le plus courant) ou « toute la classe » (réimpression).
+- Deux façons : **feuille A4** (10 cartes, recto puis verso aligné pour l'impression recto-verso, à découper et plastifier)
+  ou **imprimante à cartes PVC** (une face par page au format CR80).
+- Seulement **après le gel des matricules** (le matricule est imprimé sur la carte).
+- Recto : école, photo (ou silhouette sans accord), noms, classe, année, matricule. Verso : QR code + « Valable pour l'année scolaire ».
+
+## Sécurité
+- Chaque carte = un jeton aléatoire de 256 bits. Le serveur le transforme en QR code ; le jeton n'est jamais renvoyé
+  tel quel au navigateur et la base n'en garde que l'empreinte. **Imprimez aussitôt** : on ne peut pas réafficher une carte.
+- Réimprimer la carte d'un élève (perdue, abîmée, volée) annule aussitôt l'ancienne. Inscrit au journal avec le motif.
+- « Annuler la carte » sur la fiche de l'élève : la carte ne marche plus, sans en imprimer une nouvelle.
+- Les cartes expirent à la fin de l'année scolaire. Un élève parti n'a plus de carte.
+- Au plus 200 cartes par impression et 2 000 par heure et par école.

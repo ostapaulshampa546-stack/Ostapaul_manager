@@ -111,3 +111,69 @@ fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { font-weight: 700;
 .photo.apercu { display: block; width: 225px; height: 300px; margin: 8px auto; }
 .matricule { font: 800 1.1rem ui-monospace, Menlo, Consolas, monospace; color: var(--fonce); margin: 4px 0; }
 .saisie h2 { font-size: 1.15rem; margin: 12px 0 0; }
+
+/* Étape 4d — cartes CR80 (85,6 × 54 mm) */
+.cr80 { width: 85.6mm; height: 54mm; border-radius: 3.18mm; background: #fff; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; color: #0b3a6e; font-family: Arial, Helvetica, sans-serif;
+  border: .2mm solid #b9dff3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cr-bande { background: #9ad8f5; color: #0b3a6e; font-weight: 700; text-align: center; }
+.cr-haut { padding: 1.6mm 3mm; font-size: 8pt; letter-spacing: .2mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-bas { padding: 1.2mm 3mm; font-size: 6.5pt; margin-top: auto; }
+.cr-corps { flex: 1; display: flex; gap: 3mm; padding: 2.5mm 3mm; min-height: 0; }
+.cr-photo { width: 21mm; height: 28mm; border: .4mm solid #9ad8f5; border-radius: 1.5mm; background: #eef7fc; flex: none; overflow: hidden; }
+.cr-photo img, .cr-photo svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cr80 dl { display: grid; grid-template-columns: auto 1fr; gap: .4mm 2mm; font-size: 6.6pt; align-content: start; margin: 0; min-width: 0; }
+.cr80 dt { opacity: .75; } .cr80 dd { font-weight: 700; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr80 dd.cr-mat { font-size: 8pt; letter-spacing: .2mm; }
+.cr-verso .cr-corps { justify-content: center; align-items: center; padding: 2mm; }
+.cr-qr { width: 36mm; height: 36mm; }
+.cr-vide { visibility: hidden; }
+.planches { margin: 16px auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.page-a4 { background: #fff; padding: 6mm; box-shadow: 0 2px 10px rgba(11,58,110,.12); border-radius: 6px; }
+.page-titre { font-size: .85rem; color: var(--gris); margin: 0 0 4px; }
+.grille { display: grid; grid-template-columns: 85.6mm 85.6mm; gap: 2mm 4mm; }
+.page-cr80 { margin: 6px 0; }
+@media screen { .planches { overflow-x: auto; max-width: 100vw; } main:has(.format-a4) { max-width: 220mm; } }
+@media print {
+  body:has(.planches) { background: #fff; }
+  body:has(.planches) main { max-width: none; padding: 0; margin: 0; }
+  body:has(.planches) main *:not(:has(.planches)):not(.planches):not(.planches *) { display: none !important; }
+  body:has(.planches) main .carte:has(.planches), body:has(.planches) main .groupe:has(.planches) { padding: 0; box-shadow: none; background: none; border: 0; }
+  .planches { margin: 0; gap: 0; display: block; }
+  .page-titre { display: none; }
+  .format-a4 .page-a4 { box-shadow: none; padding: 8mm 0 0; break-after: page; display: flex; justify-content: center; }
+  .format-cr80 .page-cr80 { margin: 0; break-after: page; }
+  .format-cr80 .cr80 { border: 0; border-radius: 0; }
+}
+@page feuille-a4 { size: A4; margin: 0; }
+@page carte-cr80 { size: 85.6mm 54mm; margin: 0; }
+.page-a4 { page: feuille-a4; }
+.page-cr80 { page: carte-cr80; }
+
+/* Formulaire d'accord photo (A5, 2 par feuille A4) */
+.formulaires { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 16px auto; }
+.accord { width: 190mm; height: 132mm; background: #fff; color: #000; padding: 6mm 8mm; box-sizing: border-box;
+  font: 9.5pt/1.35 Arial, Helvetica, sans-serif; border: .3mm dashed #888; display: flex; flex-direction: column; }
+.accord header { text-align: center; border-bottom: .4mm solid #0b3a6e; margin-bottom: 2mm; }
+.accord-ecole { font-weight: 700; text-transform: uppercase; margin: 0; color: #0b3a6e; }
+.accord h2 { font-size: 13pt; margin: 1mm 0 2mm; color: #0b3a6e; background: none; padding: 0; }
+.accord p { margin: 1.2mm 0; } .accord ul { margin: 0 0 1mm; padding-left: 5mm; } .accord li { margin: .4mm 0; }
+.accord-choix { font-size: 10.5pt; }
+.accord .trait { display: inline-block; min-width: 38mm; border-bottom: .3mm dotted #000; height: 1em; }
+.accord .trait.long { min-width: 55mm; } .accord .trait.court { min-width: 24mm; }
+.accord footer { margin-top: auto; font-size: 8pt; color: #555; border-top: .3mm solid #ccc; padding-top: 1mm; }
+@media screen { main:has(.formulaires) { max-width: 210mm; } .formulaires { overflow-x: auto; max-width: 100vw; } }
+@page formulaire-a4 { size: A4; margin: 10mm; }
+.accord { page: formulaire-a4; }
+@media print {
+  body:has(.formulaires) { background: #fff; }
+  body:has(.formulaires) .ecran, body:has(.formulaires) .bandeau { display: none !important; }
+  body:has(.formulaires) main { max-width: none; padding: 0; margin: 0; }
+  .formulaires { display: block; margin: 0; }
+  .accord { margin: 0 auto 4mm; break-inside: avoid; }
+  .accord:nth-child(2n) { break-after: page; }
+}
+@media print {
+  .planches > div:last-child > .page-a4:last-child, .planches > div:last-child > .page-cr80:last-child { break-after: auto; }
+  .accord:last-child { break-after: auto !important; }
+}

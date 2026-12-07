@@ -70,7 +70,7 @@ export function StudentActions({ schoolId, student, classes, frozen }: {
               <form action={consentRun}>
                 <Hidden schoolId={schoolId} student={student} />
                 <p className="message info">Avant la photo, il faut l&apos;accord écrit d&apos;un parent ou du tuteur
-                  (formulaire signé, gardé par l&apos;école).</p>
+                  (formulaire signé, gardé par l&apos;école). <a href={`/ecole/${schoolId}/formulaire-accord`}>Formulaire à imprimer</a></p>
                 <label htmlFor="givenBy">Nom du parent ou du tuteur qui a signé</label>
                 <input id="givenBy" type="text" name="givenBy" required maxLength={120} placeholder="Ex. : Mama Thérèse KALALA (mère)" />
                 <label className="case"><input type="checkbox" name="signed" value="oui" /> Le formulaire d&apos;accord a été signé.</label>

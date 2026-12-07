@@ -48,7 +48,14 @@ Voir `docs/ETAPE-4-ECOLE.md` (partie 4b). Installée dans « presence-qr-prototy
 Validé : mot de passe provisoire de 12 chiffres valable 72 h ; qui gère qui ; textes d'aide des rôles.
 Encore ouvert : ajouter à une 2e école un numéro qui a déjà un compte (enseignant dans deux écoles).
 
-## Étape 4c — Élèves et photos (en attente de validation)
+## Étape 4c — Élèves et photos (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md` (partie 4c). Installée dans « presence-qr-prototype », base vide. Captures 19 à 22.
-Propositions à valider : nom et postnom en MAJUSCULES ; gel des matricules par le propriétaire seul ;
-accord photo = nom du parent + formulaire papier signé gardé par l'école ; photo 450 × 600.
+Validé : nom et postnom en MAJUSCULES ; gel des matricules par le propriétaire seul ;
+accord photo = nom du parent + formulaire papier signé gardé par l'école (`design/formulaire-accord-photo.pdf`) ; photo 450 × 600.
+
+## Étape 4d — Impression des cartes (en attente de validation)
+Voir `docs/ETAPE-4-ECOLE.md` (partie 4d). Installée dans « presence-qr-prototype », base vide. Capture 23,
+exemple `design/exemple-planche-cartes-A4.pdf` (données fictives).
+Propositions à valider : deux façons d'imprimer (feuille A4 de 10 cartes à découper et plastifier, ou imprimante
+à cartes PVC) ; cartes seulement après le gel des matricules ; sans accord photo, une silhouette remplace la photo ;
+réimprimer une carte annule aussitôt l'ancienne.

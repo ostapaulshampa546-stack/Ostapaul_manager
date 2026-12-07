@@ -3,6 +3,7 @@ import { loadSchool } from "@/lib/school/data";
 import { classLabel } from "@/lib/school/labels";
 import { fullName, loadStudent } from "@/lib/students/data";
 import { StudentActions } from "./StudentActions";
+import { StudentCard } from "./StudentCard";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Élève — SMART PRESENCE" };
@@ -34,9 +35,16 @@ export default async function Page({ params }: { params: Promise<{ id: string; s
       <div className="ligne"><span>Postnom</span><strong>{s.post_name ?? "—"}</strong></div>
       <div className="ligne"><span>Prénom</span><strong>{s.first_name ?? "—"}</strong></div>
       <div className="ligne"><span>Classe</span><strong>{klass ? classLabel(klass) : "—"}</strong></div>
+      <div className="ligne"><span>Carte</span>
+        <strong>{s.card_issued_at
+          ? `Valide, imprimée le ${new Date(s.card_issued_at).toLocaleDateString("fr-FR", { timeZone: v.school.timezone })}`
+          : "Aucune carte valide"}</strong></div>
       <div className="ligne"><span>Accord photo</span>
         <strong>{s.photo_consent_by ? `${s.photo_consent_by}, le ${consentDate}` : "Non"}</strong></div>
 
+      {v.canManageStudents && s.status === "actif" && v.year?.matricules_frozen_at && (
+        <StudentCard schoolId={id} studentId={s.student_id} classId={s.class_id} hasCard={!!s.card_issued_at} />
+      )}
       {v.canManageStudents && (
         <StudentActions schoolId={id} student={{ id: s.student_id, classId: s.class_id, lastName: s.last_name,
           postName: s.post_name ?? "", firstName: s.first_name ?? "", active: s.status === "actif",

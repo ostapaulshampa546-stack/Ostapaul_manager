@@ -4,10 +4,10 @@ import { sessionClient } from "../supabase/server";
 export type StudentRow = {
   student_id: string; enrollment_id: string; class_id: string; last_name: string; post_name: string | null;
   first_name: string | null; rank: number; matricule: string; status: string; has_photo: boolean;
-  photo_consent_at: string | null; photo_consent_by: string | null;
+  photo_consent_at: string | null; photo_consent_by: string | null; card_issued_at: string | null;
 };
 
-const COLS = "student_id, enrollment_id, class_id, last_name, post_name, first_name, rank, matricule, status, has_photo, photo_consent_at, photo_consent_by";
+const COLS = "student_id, enrollment_id, class_id, last_name, post_name, first_name, rank, matricule, status, has_photo, photo_consent_at, photo_consent_by, card_issued_at";
 
 /** Élèves d'une classe (année active), lus avec les droits de la personne connectée. */
 export async function loadClassStudents(classId: string): Promise<StudentRow[]> {

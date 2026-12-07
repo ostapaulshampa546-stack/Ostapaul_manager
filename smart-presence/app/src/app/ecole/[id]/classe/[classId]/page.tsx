@@ -26,6 +26,14 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
         {v.year?.matricules_frozen_at ? "Matricules figés" : "Matricules provisoires (ordre d'arrivée)"}
       </p>
 
+      {v.canManageStudents && active.length > 0 && (
+        <a className="bouton secondaire" href={`/ecole/${id}/classe/${classId}/cartes`}>
+          Imprimer les cartes ({active.filter((s) => !s.card_issued_at).length} sans carte)</a>
+      )}
+      {v.canManageStudents && active.some((s) => !s.photo_consent_at) && (
+        <a className="bouton secondaire" href={`/ecole/${id}/classe/${classId}/accords`}>
+          Formulaires d&apos;accord photo ({active.filter((s) => !s.photo_consent_at).length} sans accord)</a>
+      )}
       {v.canManageStudents && active.length < klass.capacity && <AddStudentForm schoolId={id} classId={classId} />}
       {active.length >= klass.capacity && <p className="message attention">Classe complète.</p>}
 
