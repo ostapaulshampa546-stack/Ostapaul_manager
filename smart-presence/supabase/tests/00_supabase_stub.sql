@@ -7,10 +7,13 @@ end $$;
 create schema if not exists auth;
 create schema if not exists extensions;
 create table if not exists auth.users (id uuid primary key default gen_random_uuid(), created_at timestamptz default now());
+-- Comme Supabase : jeton de connexion (sub = utilisateur, aal = niveau : aal2 = double authentification faite)
+create or replace function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
 create or replace function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
 grant usage on schema auth, extensions to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
+grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
 -- Comme Supabase : droits par défaut larges, que la migration doit retirer
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;

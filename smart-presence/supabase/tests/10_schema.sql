@@ -7,6 +7,11 @@ begin
   if coalesce(p_cond, false) then raise notice 'PASS %', p_name; else raise notice 'FAIL %', p_name; end if;
 end $$;
 
+-- Connexion simulée : utilisateur + niveau (aal1 = mot de passe, aal2 = double authentification)
+create function pg_temp.login(p_user uuid, p_aal text default 'aal1') returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', p_user, 'aal', p_aal, 'role', 'authenticated')::text, false);
+$$;
+
 create function pg_temp.raises(p_name text, p_sql text, p_expect text) returns void language plpgsql as $$
 begin
   execute p_sql;
@@ -155,7 +160,7 @@ select pg_temp.raises('le journal ne peut pas être effacé',
 -- ---------------------------------------------------------------- accès depuis le navigateur
 -- Secrétariat de l'école A
 set role authenticated;
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a2', false);
+select pg_temp.login('00000000-0000-0000-0000-0000000000a2');
 select pg_temp.ok('secrétariat A : voit les élèves de son école',
   (select count(*) from public.students) = 9);
 select pg_temp.ok('secrétariat A : ne voit aucun élève de l''école B',
@@ -172,7 +177,7 @@ select pg_temp.ok('secrétariat : ne lit pas le journal (réservé à la directi
   (select count(*) from public.audit_log) = 0);
 
 -- Enseignant A : seulement sa classe 4PB
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a3', false);
+select pg_temp.login('00000000-0000-0000-0000-0000000000a3');
 select pg_temp.ok('enseignant : voit seulement sa classe',
   (select count(*) from public.classes) = 1);
 select pg_temp.ok('enseignant : voit seulement les élèves de sa classe (5)',
@@ -181,12 +186,15 @@ select pg_temp.ok('enseignant : ne voit pas les cartes',
   (select count(*) from public.cards) = 0);
 
 -- Agent de scan : rien à lire (le scan passera par la fonction serveur)
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a4', false);
+select pg_temp.login('00000000-0000-0000-0000-0000000000a4');
 select pg_temp.ok('agent de scan : ne voit aucune liste d''élèves',
   (select count(*) from public.students) = 0);
 
 -- Propriétaire B
-select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b1', false);
+select pg_temp.login('00000000-0000-0000-0000-0000000000b1');
+select pg_temp.ok('propriétaire sans double authentification : ne voit rien',
+  not exists (select 1 from public.schools));
+select pg_temp.login('00000000-0000-0000-0000-0000000000b1', 'aal2');
 select pg_temp.ok('propriétaire B : voit seulement son école',
   (select string_agg(name, ',') from public.schools) = 'École Fictive B');
 select pg_temp.ok('propriétaire B : ne voit pas le journal de l''école A',
@@ -198,7 +206,7 @@ set role anon;
 select pg_temp.raises('visiteur non connecté : aucun accès',
   $q$select * from public.students$q$, 'permission denied');
 reset role;
-select set_config('request.jwt.claim.sub', '', false);
+select set_config('request.jwt.claims', '', false);
 
 -- ---------------------------------------------------------------- archivage
 update public.school_years set status = 'archivee', archived_at = now()

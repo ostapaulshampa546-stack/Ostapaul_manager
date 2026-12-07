@@ -1,0 +1,15 @@
+{
+  "name": "smart-presence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SMART PRESENCE — prise de présence par carte à QR code",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.1",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}
