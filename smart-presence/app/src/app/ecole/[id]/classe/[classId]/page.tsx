@@ -26,6 +26,9 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
         {v.year?.matricules_frozen_at ? "Matricules figés" : "Matricules provisoires (ordre d'arrivée)"}
       </p>
 
+      {active.length > 0 && v.role && v.role !== "agent_scan" && (
+        <a className="bouton" href={`/ecole/${id}/classe/${classId}/presence`}>Tableau de présence</a>
+      )}
       {v.canManageStudents && active.length > 0 && (
         <a className="bouton secondaire" href={`/ecole/${id}/classe/${classId}/cartes`}>
           Imprimer les cartes ({active.filter((s) => !s.card_issued_at).length} sans carte)</a>

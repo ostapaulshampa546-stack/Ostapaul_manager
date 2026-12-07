@@ -222,3 +222,59 @@ body:has(.scan) header, body:has(.scan) footer { display: none; }
 .scan-signal { background: #fef3c7; color: #3b2a00; padding: 10px 14px; max-height: 40vh; overflow: auto; }
 .scan-signal ul { margin: 6px 0; padding-left: 18px; }
 .scan-signal .bouton { color: #3b2a00; border-color: #3b2a00; margin: 0; }
+
+/* Étape 6 : tableaux de présence */
+.carte.large { max-width: 760px; }
+.jours { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.jours form { display: flex; gap: 6px; flex: 1; min-width: 200px; }
+.jours input[type="date"] { flex: 1; padding: 10px; border: 2px solid #c7d6e6; border-radius: 10px; font: inherit; }
+.jours .bouton { width: auto; margin: 0; padding: 10px 12px; }
+.resume { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.st { padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: .95rem; }
+.st.present { background: #dcfce7; color: #166534; } .st.retard { background: #ffedd5; color: #9a3412; }
+.st.absent { background: #fee2e2; color: #991b1b; } .st.pas_encore { background: #f1f5f9; color: #475569; }
+.exports { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.exports .bouton { margin: 0; }
+.presences { list-style: none; padding: 0; margin: 12px 0; }
+.presences li { border-bottom: 1px solid #e2e8f0; border-left: 6px solid #cbd5e1; }
+.presences li.st-present { border-left-color: #16a34a; } .presences li.st-retard { border-left-color: #ea580c; }
+.presences li.st-absent { border-left-color: #dc2626; }
+.presences summary { display: flex; gap: 10px; align-items: center; padding: 10px 8px; cursor: pointer; list-style: none; }
+.presences summary::-webkit-details-marker { display: none; }
+.presences .num { width: 2em; text-align: right; color: var(--gris); }
+.presences .qui { flex: 1; min-width: 0; } .presences .qui small { display: block; color: var(--gris); }
+.presences .etat { text-align: right; } .presences .etat small { display: block; color: var(--gris); }
+.presences li.st-present .etat b { color: #166534; } .presences li.st-retard .etat b { color: #9a3412; }
+.presences li.st-absent .etat b { color: #991b1b; } .presences li.st-pas_encore .etat b { color: #475569; }
+.presences details[open] { background: #f8fafc; }
+.presences details > .aide, .ligne-edition { padding: 0 12px 12px; }
+.ligne-edition form { border-top: 1px dashed #cbd5e1; padding-top: 10px; margin-top: 6px; }
+.choix-statut { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.choix-statut label { display: flex; gap: 6px; align-items: center; padding: 8px; border: 2px solid #e2e8f0; border-radius: 10px; }
+.ligne-edition input[type="time"] { padding: 10px; border: 2px solid #c7d6e6; border-radius: 10px; font: inherit; width: 100%; }
+
+/* Feuille imprimée (PDF) : A4 portrait, un tableau par page */
+@media screen {
+  .feuilles { max-width: 210mm; margin: 16px auto; overflow-x: auto; }
+  .feuille-presence { background: #fff; padding: 12mm; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.12); min-width: 640px; }
+}
+.feuille-presence { font: 10pt/1.3 system-ui, sans-serif; color: #000; }
+.feuille-presence header { display: flex; justify-content: space-between; border-bottom: 2px solid #0B3A6E; padding-bottom: 6px; margin-bottom: 6px; }
+.feuille-presence header div { display: flex; flex-direction: column; } .feuille-presence .droite { text-align: right; }
+.feuille-presence header strong { font-size: 13pt; color: #0B3A6E; }
+.feuille-presence table { width: 100%; border-collapse: collapse; }
+.feuille-presence th { background: #0B3A6E; color: #fff; text-align: left; padding: 3px 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.feuille-presence td { border-bottom: 1px solid #cbd5e1; padding: 2px 4px; }
+.feuille-presence tr.st-absent td:nth-child(7) { color: #991b1b; font-weight: 700; }
+.feuille-presence tr.st-retard td:nth-child(7) { color: #9a3412; font-weight: 700; }
+.feuille-presence footer { display: flex; justify-content: space-between; margin-top: 14px; font-size: 9pt; }
+@page presence-a4 { size: A4 portrait; margin: 12mm; }
+@media print {
+  body:has(.feuilles) > *:not(main), body:has(.feuilles) .pas-impr { display: none !important; }
+  body:has(.feuilles) { background: #fff; }
+  body:has(.feuilles) main { max-width: none; padding: 0; margin: 0; }
+  .feuilles { margin: 0; }
+  .feuille-presence { page: presence-a4; break-after: page; }
+  .feuille-presence:last-child { break-after: auto; }
+  .feuille-presence tr { break-inside: avoid; }
+}

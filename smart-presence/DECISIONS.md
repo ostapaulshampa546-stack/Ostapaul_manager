@@ -22,6 +22,9 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Qui scanne | Agent de scan, secrétariat, administrateurs, propriétaire ; pas les enseignants | 2026-12-07 |
 | Retard | À partir de l'heure de retard + 1 minute (07:30 → retard dès 07:31) | 2026-12-07 |
 | Scan hors connexion | Le téléphone garde nom + classe + empreinte des cartes (pas de photo), effacés à la déconnexion | 2026-12-07 |
+| Corrections du tableau | Secrétariat et direction corrigent ; l'enseignant écrit le motif seulement | 2026-12-07 |
+| Absent | Non scanné : absent après l'heure de retard + 2 h ; jours passés : absent | 2026-12-07 |
+| Délai de correction | 7 jours, ensuite propriétaire et administrateurs seulement | 2026-12-07 |
 | Deux écoles | Une personne peut être dans deux écoles ; elle accepte l'invitation elle-même | 2026-12-07 |
 
 ## Encore à confirmer avec Paul
@@ -79,3 +82,9 @@ photo affichée pour comparer (option, environ 50 Ko par élève) ; 120 scans pa
 Voir `docs/ETAPE-5-SCAN.md` (partie 5b). Installée dans « presence-qr-prototype », base vide. Captures 33 à 35.
 Proposé : liste de l'école renouvelée toutes les 30 min (avertissement après 24 h) ; envoi automatique ;
 heure du téléphone corrigée ; scans de plus de 3 jours refusés ; signalements à l'envoi.
+
+## Étape 6 — Tableaux de présence et exports (en attente de validation)
+Voir `docs/ETAPE-6-TABLEAUX.md`. Installée dans « presence-qr-prototype », base vide. Captures 36 à 38,
+exemples `design/exemple-tableau-presence.pdf` et `.xlsx`.
+Proposé : PDF par « Imprimer → Enregistrer en PDF » ; vue « Présences du jour » pour toute l'école ; visa de la direction sur la feuille.
+À décider : jours sans classe (week-ends, congés) ; récapitulatifs par semaine / mois / élève.

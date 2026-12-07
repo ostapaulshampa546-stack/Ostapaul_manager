@@ -24,6 +24,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {v.role && SCAN_ROLES.includes(v.role) && (
         <a className="bouton" href={`/ecole/${id}/scan`}>Scanner les cartes</a>
       )}
+      {v.canManageStudents && v.classes.length > 0 && (
+        <a className="bouton secondaire" href={`/ecole/${id}/presence`}>Présences du jour</a>
+      )}
       <div className="ligne"><span>Classes</span><strong>{v.classes.length}</strong></div>
       <div className="ligne"><span>Élèves</span><strong>{total}</strong></div>
 
