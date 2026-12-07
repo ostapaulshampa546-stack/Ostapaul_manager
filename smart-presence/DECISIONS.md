@@ -43,7 +43,12 @@ Application dans `app/`, captures dans `design/ecrans/`. Pas encore en ligne.
 ## Étape 4a — École, réglages, options, classes (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md`. Installée dans « presence-qr-prototype », base vide. Captures 10 à 13 dans `design/ecrans/`.
 
-## Étape 4b — Équipe de l'école (en attente de validation)
+## Étape 4b — Équipe de l'école (validée le 2026-12-07)
 Voir `docs/ETAPE-4-ECOLE.md` (partie 4b). Installée dans « presence-qr-prototype », base vide. Captures 14 à 18.
-Propositions à valider : mot de passe provisoire de 12 chiffres valable 72 h ; qui gère qui ;
-textes d'aide des rôles ; un numéro qui a déjà un compte ne peut pas encore être ajouté à une 2e école.
+Validé : mot de passe provisoire de 12 chiffres valable 72 h ; qui gère qui ; textes d'aide des rôles.
+Encore ouvert : ajouter à une 2e école un numéro qui a déjà un compte (enseignant dans deux écoles).
+
+## Étape 4c — Élèves et photos (en attente de validation)
+Voir `docs/ETAPE-4-ECOLE.md` (partie 4c). Installée dans « presence-qr-prototype », base vide. Captures 19 à 22.
+Propositions à valider : nom et postnom en MAJUSCULES ; gel des matricules par le propriétaire seul ;
+accord photo = nom du parent + formulaire papier signé gardé par l'école ; photo 450 × 600.

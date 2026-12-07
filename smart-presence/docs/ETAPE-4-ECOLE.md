@@ -72,3 +72,46 @@ La base vérifie ces règles elle-même, quel que soit l'écran.
 - 30 comptes créés par heure et par école au plus.
 - Un numéro qui a déjà un compte SMART PRESENCE ne peut pas encore être ajouté (question pour Paul :
   enseignant qui travaille dans deux écoles).
+
+---
+
+# Étape 4c — Les élèves et leurs photos
+
+Installée dans « presence-qr-prototype » (base vide). Pas encore en ligne.
+Fichiers : `supabase/migrations/20261207000007_students.sql`, `app/src/lib/students/`,
+`app/src/app/ecole/[id]/classe/`, `app/src/app/ecole/[id]/eleve/`, `app/src/app/photo/`.
+Tests : 227 vérifications dans la base + 68 tests du code serveur, tous réussis.
+
+## Inscrire les élèves
+- Depuis la page d'une classe : Nom, Postnom, Prénom, puis « Inscrire ». Le formulaire se vide aussitôt
+  pour l'élève suivant (saisie rapide).
+- Nom et postnom écrits en MAJUSCULES, prénom avec majuscule initiale (« jean-paul » → « Jean-Paul »).
+- Même nom déjà inscrit dans l'école → la base demande de confirmer « C'est un autre élève ».
+- Qui : propriétaire, administrateurs, secrétariat. Les enseignants voient seulement leurs classes ;
+  l'agent de scan ne voit pas la liste.
+
+## Matricules
+1. Pendant les inscriptions : numéros **provisoires**, dans l'ordre d'arrivée.
+2. « Refaire l'ordre alphabétique » (propriétaire ou administrateur) : classement par nom, postnom, prénom,
+   sans tenir compte des accents (ÉBÉDI est classé comme EBEDI).
+3. « Figer les matricules » (**propriétaire seul**, avec confirmation) : dernier classement puis gel pour l'année.
+   Ensuite : un nouvel élève prend le numéro suivant de sa classe ; un élève qui change de classe garde
+   son matricule ; plus aucune suppression.
+
+## Fiche d'un élève
+- Corriger les noms, changer de classe, « A quitté l'école » (sa carte est révoquée aussitôt, l'historique est gardé),
+  « Est revenu ». « Supprimer » seulement pour une erreur de saisie, avant le gel, sans carte ni présence.
+
+## Photos (données sensibles d'enfants)
+- **Aucune photo sans accord** : on enregistre le nom du parent ou du tuteur qui a signé le formulaire papier
+  (gardé par l'école), la date et la personne qui l'a saisi. Inscrit au journal.
+- Prise avec le téléphone : la photo est recadrée (portrait) et réduite à **450 × 600** sur le téléphone avant
+  l'envoi (environ 50 Ko : économise les données mobiles). Aucune position GPS ne reste dans le fichier.
+- Le serveur revérifie : vraie photo JPEG, taille et dimensions raisonnables.
+- Rangées dans un **espace privé** : aucun lien public. Chaque photo est remise par notre serveur, une par une,
+  seulement à une personne qui a le droit de voir l'élève, et n'est jamais gardée en cache.
+- Les parents retirent leur accord → la photo est **effacée**.
+- Une nouvelle photo remplace l'ancienne, qui est effacée.
+
+## Pour l'audit de sécurité
+- Revérifier sur le vrai service qu'aucune règle d'accès ne permet de lire l'espace « photos-eleves » (vérifié : aucune).

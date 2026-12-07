@@ -7,6 +7,8 @@ export type SchoolView = {
   year: { id: string; label: string; starts_on: string; ends_on: string; matricules_frozen_at: string | null } | null;
   role: string | null;
   canManage: boolean;
+  /** Inscrire et gérer les élèves : propriétaire, administrateurs, secrétariat */
+  canManageStudents: boolean;
   classes: { id: string; cycle: Cycle; level: number; section: string; option_code: string | null;
              option_name: string | null; capacity: number; students: number }[];
   options: { id: string; code: string; name: string; active: boolean }[];
@@ -34,6 +36,7 @@ export async function loadSchool(id: string): Promise<SchoolView | null> {
     year: year.data,
     role,
     canManage: role === "proprietaire" || role === "administrateur",
+    canManageStudents: role === "proprietaire" || role === "administrateur" || role === "secretariat",
     classes: (classes.data ?? []).filter((c) => c.year_id === year.data?.id).sort(compareClasses) as SchoolView["classes"],
     options: options.data ?? [],
   };

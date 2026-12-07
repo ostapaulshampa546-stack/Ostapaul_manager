@@ -30,7 +30,7 @@ export function ClassList({ schoolId, classes, canManage }: { schoolId: string; 
             {rows.map((r) => (
               <div className="classe" key={r.id}>
                 <div>
-                  <strong>{classLabel(r)}</strong>
+                  <strong><a href={`/ecole/${schoolId}/classe/${r.id}`}>{classLabel(r)}</a></strong>
                   <small>{classCode(r)} · {r.students} / {r.capacity} élèves</small>
                 </div>
                 {canManage && r.students === 0 && <DeleteButton schoolId={schoolId} row={r} />}

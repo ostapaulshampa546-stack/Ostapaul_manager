@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { loadSchool } from "@/lib/school/data";
 import { ClassList } from "./ClassList";
+import { MatriculesPanel } from "./MatriculesPanel";
 import { ROLE_LABELS } from "@/lib/school/labels";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <a href={`/ecole/${id}/reglages`}>Réglages</a>
           <a href={`/ecole/${id}/equipe`}>Équipe</a>
         </div>
+      )}
+
+      {v.canManage && v.year && total > 0 && (
+        <MatriculesPanel schoolId={id} frozenAt={v.year.matricules_frozen_at} isOwner={v.role === "proprietaire"}
+                         yearLabel={v.year.label} />
       )}
 
       {v.classes.length === 0
