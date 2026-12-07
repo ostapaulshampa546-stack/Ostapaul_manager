@@ -19,6 +19,10 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Anti-robot | Cloudflare Turnstile (gratuit) | 2026-12-07 |
 | Arrivée dans l'équipe | L'administrateur crée le compte (numéro, nom, rôle) ; mot de passe provisoire affiché une fois, à changer à la première connexion | 2026-12-07 |
 | Hors connexion | Oui : scans gardés sur le téléphone, affichés « À confirmer » jusqu'à l'envoi ; cartes révoquées signalées à l'envoi | 2026-12-06 |
+| Qui scanne | Agent de scan, secrétariat, administrateurs, propriétaire ; pas les enseignants | 2026-12-07 |
+| Retard | À partir de l'heure de retard + 1 minute (07:30 → retard dès 07:31) | 2026-12-07 |
+| Scan hors connexion | Le téléphone garde nom + classe + empreinte des cartes (pas de photo), effacés à la déconnexion | 2026-12-07 |
+| Deux écoles | Une personne peut être dans deux écoles ; elle accepte l'invitation elle-même | 2026-12-07 |
 
 ## Encore à confirmer avec Paul
 - Liste des options des humanités (proposition : liste libre, vide au départ)
@@ -65,3 +69,8 @@ Voir `docs/ETAPE-4-ECOLE.md` (partie 4e). Installée dans « presence-qr-prototy
 Validé par Paul : un enseignant peut être dans deux écoles ; la personne doit accepter l'invitation elle-même.
 Proposé : invitation valable 7 jours ; l'école peut l'annuler ; une école ne peut pas réinitialiser le mot de passe
 ni la double authentification d'une personne qui travaille aussi ailleurs (règle déjà en place).
+
+## Étape 5a — Scan en ligne (en attente de validation)
+Voir `docs/ETAPE-5-SCAN.md`. Installée dans « presence-qr-prototype », base vide. Captures 27 à 32.
+Proposé : 1er passage du jour retenu ; écran plein (vert, orange, bleu, rouge) avec son et vibration ;
+photo affichée pour comparer (option, environ 50 Ko par élève) ; 120 scans par minute au plus par personne.

@@ -3,6 +3,7 @@ import { loadSchool } from "@/lib/school/data";
 import { ClassList } from "./ClassList";
 import { MatriculesPanel } from "./MatriculesPanel";
 import { ROLE_LABELS } from "@/lib/school/labels";
+import { SCAN_ROLES } from "@/lib/scan/result";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Mon école — SMART PRESENCE" };
@@ -20,6 +21,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         Année {v.year?.label ?? "—"} · {v.role ? ROLE_LABELS[v.role] : ""}<br />
         Retard après {v.school.late_time.slice(0, 5)} · {v.school.max_class_size} élèves maximum par classe
       </p>
+      {v.role && SCAN_ROLES.includes(v.role) && (
+        <a className="bouton" href={`/ecole/${id}/scan`}>Scanner les cartes</a>
+      )}
       <div className="ligne"><span>Classes</span><strong>{v.classes.length}</strong></div>
       <div className="ligne"><span>Élèves</span><strong>{total}</strong></div>
 

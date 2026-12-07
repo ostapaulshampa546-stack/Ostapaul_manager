@@ -6,10 +6,12 @@ import { qrPath } from "./qr";
 const token = () => randomBytes(32).toString("base64url");
 
 describe("QR de la carte", () => {
-  it("un jeton de 256 bits tient dans un petit QR (version 4, 33 × 33), facile à scanner", () => {
-    const t = token();
-    expect(t).toHaveLength(43);
-    expect(qrPath(t).size).toBe(33);
+  it("un jeton de 256 bits tient dans un petit QR (version 3 ou 4 : 29 ou 33 modules), facile à scanner", () => {
+    for (let i = 0; i < 200; i++) {
+      const t = token();
+      expect(t).toHaveLength(43);
+      expect([29, 33]).toContain(qrPath(t).size);
+    }
   });
   it("le tracé reproduit exactement les modules noirs du QR", () => {
     const t = token();
