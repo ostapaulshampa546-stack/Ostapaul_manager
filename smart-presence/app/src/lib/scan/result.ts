@@ -7,8 +7,8 @@ import { classCode, type Cycle } from "../school/labels";
 /** Qui scanne (choix de Paul) : pas les enseignants. La base revérifie. */
 export const SCAN_ROLES = ["proprietaire", "administrateur", "secretariat", "agent_scan"];
 
-export type ScanCode = "present" | "retard" | "deja_enregistre" | "carte_expiree" | "carte_inconnue" | "carte_revoquee";
-export type Tone = "vert" | "orange" | "bleu" | "rouge";
+export type ScanCode = "present" | "retard" | "deja_enregistre" | "carte_expiree" | "carte_inconnue" | "carte_revoquee" | "a_confirmer";
+export type Tone = "vert" | "orange" | "bleu" | "rouge" | "attente";
 
 /** Ce que la base renvoie (sans le chemin de la photo, retiré par le serveur) */
 export type ScanRow = {
@@ -22,7 +22,7 @@ export type ScanView = {
   name: string | null; classCode: string | null; matricule: string | null; time: string | null;
 };
 
-const REVOKED: Record<string, string> = {
+export const REVOKED: Record<string, string> = {
   perdue: "déclarée perdue", volee: "déclarée volée", abimee: "abîmée, remplacée", depart: "l'élève a quitté l'école",
   reimpression: "remplacée par une nouvelle carte", emission: "remplacée par une nouvelle carte",
 };

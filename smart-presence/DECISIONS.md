@@ -74,3 +74,8 @@ ni la double authentification d'une personne qui travaille aussi ailleurs (règl
 Voir `docs/ETAPE-5-SCAN.md`. Installée dans « presence-qr-prototype », base vide. Captures 27 à 32.
 Proposé : 1er passage du jour retenu ; écran plein (vert, orange, bleu, rouge) avec son et vibration ;
 photo affichée pour comparer (option, environ 50 Ko par élève) ; 120 scans par minute au plus par personne.
+
+## Étape 5b — Scan sans internet (en attente de validation)
+Voir `docs/ETAPE-5-SCAN.md` (partie 5b). Installée dans « presence-qr-prototype », base vide. Captures 33 à 35.
+Proposé : liste de l'école renouvelée toutes les 30 min (avertissement après 24 h) ; envoi automatique ;
+heure du téléphone corrigée ; scans de plus de 3 jours refusés ; signalements à l'envoi.

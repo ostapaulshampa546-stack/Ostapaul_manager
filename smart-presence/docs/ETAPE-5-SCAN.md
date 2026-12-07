@@ -39,6 +39,43 @@ Agent de scan, secrétariat, administrateurs, propriétaire (avec double authent
 - Revoir les droits d'exécution des fonctions du schéma `private` (elles ne sont pas publiées par l'API ;
   `private.record_scan` est déjà fermé).
 
-# Étape 5b — Sans internet (à faire)
-Liste de l'école sur le téléphone (nom, classe, empreinte des cartes), scans gardés et affichés « À confirmer »,
-envoi au retour d'internet avec contrôle de l'heure du téléphone.
+# Étape 5b — Sans internet
+
+Installée dans « presence-qr-prototype » (base vide). Pas encore en ligne.
+Fichiers : `supabase/migrations/20261207000011_offline_scan.sql`, `app/src/lib/scan/offline.ts`, `app/src/lib/scan/storage.ts`,
+`app/public/sw.js`, `app/src/components/SignOutButton.tsx`.
+Tests : 322 vérifications dans la base + 89 tests du code serveur, tous réussis. Essai complet avec une caméra simulée et
+internet coupé : lecture du QR, nom affiché, file d'attente, 2e passage, page rouverte sans internet.
+
+## Sur le téléphone
+- **Liste de l'école** : téléchargée à l'ouverture de l'écran de scan, puis toutes les 30 minutes. Elle contient
+  l'empreinte de chaque carte valide, le nom, la classe et le matricule. **Pas de photo.** Avertissement si elle a plus de 24 h.
+- **Page de scan gardée** : on peut la rouvrir sans internet (après une première ouverture avec internet).
+- À la **déconnexion**, la liste, la file et la page gardée sont effacées. S'il reste des scans non envoyés,
+  le téléphone prévient avant.
+
+## Sans internet
+- Le scan affiche **« À confirmer »** (gris) avec le nom, la classe et « Présent / En retard à 07:18 (heure du téléphone) ».
+- Carte absente de la liste : « À confirmer », sans nom (vérifiée à l'envoi).
+- Le même élève repasse : « Déjà scanné ». Bandeau : « Sans internet — 12 scan(s) à envoyer ».
+- Si internet est faible (le service ne répond pas), le scan est aussi gardé sur le téléphone.
+
+## Au retour d'internet
+- Envoi automatique, 200 scans à la fois, toutes les 20 secondes tant qu'il en reste.
+- **L'heure du téléphone est corrigée** : on mesure l'écart entre son horloge et celle du serveur au moment de l'envoi.
+- La base revérifie tout : une carte annulée **avant** le scan donne « carte annulée » ; un scan fait **avant**
+  l'annulation reste valable. Le premier passage du jour compte (même s'il est envoyé après un scan en ligne).
+- **Signalements** en jaune : cartes annulées (avec le nom et le motif : « récupérez la carte »), expirées, inconnues.
+- Un scan renvoyé deux fois (coupure pendant l'envoi) n'est compté qu'une fois.
+- Refusés : scans de plus de 3 jours, heure dans le futur.
+- Le téléphone envoie le **code** de la carte, pas seulement l'empreinte : un agent ne peut pas marquer présent un élève
+  dont il n'a pas eu la carte en main.
+
+## Limites
+- Liste : 30 téléchargements par heure et par personne (inscrits au journal). Envoi : 3 000 scans par heure.
+- Si la session expire sur le serveur (sans passer par « Se déconnecter »), la liste reste sur le téléphone jusqu'à
+  la prochaine déconnexion ou son remplacement.
+
+## Pour l'audit de sécurité
+- Vider de temps en temps les reçus d'envoi (`private.offline_scan_receipts`).
+- Essai sur un vrai téléphone Android (caméra, lampe, détecteur de QR) dès la première mise en ligne privée.

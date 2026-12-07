@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { formatPhone } from "@/lib/security/phone";
 import { ROLE_LABELS } from "@/lib/school/labels";
 import { adminClient, sessionClient } from "@/lib/supabase/server";
-import { signOutAction } from "../actions/auth";
+import { SignOutButton } from "@/components/SignOutButton";
 import { NewCodes } from "./NewCodes";
 import { AnswerInvite } from "@/components/InviteButtons";
 import { loadMyInvites } from "@/lib/team/data";
@@ -81,7 +81,7 @@ export default async function Page() {
         <a className="bouton" href={mfaOn ? "/ecole/nouvelle" : "/securite/double-authentification"}>Créer mon école</a>
       )}
       <NewCodes />
-      <form action={signOutAction}><button className="bouton discret">Se déconnecter</button></form>
+      <SignOutButton />
     </div>
   );
 }

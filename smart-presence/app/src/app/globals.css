@@ -215,3 +215,10 @@ body:has(.scan) header, body:has(.scan) footer { display: none; }
 .scan-bas { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: #06223f; }
 .scan-bas .bouton { flex: 1; margin: 0; color: #fff; border-color: #fff; background: transparent; }
 .scan-option { flex-basis: 100%; display: flex; gap: 8px; align-items: center; font-size: .95rem; }
+
+/* Étape 5b : sans internet */
+.scan-resultat.attente { background: #475569; }
+.scan-hors-ligne.alerte { background: #7c2d12; font-weight: 400; font-size: .9rem; }
+.scan-signal { background: #fef3c7; color: #3b2a00; padding: 10px 14px; max-height: 40vh; overflow: auto; }
+.scan-signal ul { margin: 6px 0; padding-left: 18px; }
+.scan-signal .bouton { color: #3b2a00; border-color: #3b2a00; margin: 0; }

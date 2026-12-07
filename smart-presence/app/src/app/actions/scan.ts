@@ -1,12 +1,13 @@
 "use server";
 import { friendlyDbError } from "@/lib/school/errors";
+import type { RosterEntry, SyncReply } from "@/lib/scan/offline";
 import type { ScanRow } from "@/lib/scan/result";
 import { PHOTO_BUCKET } from "@/lib/students/photo";
 import { adminClient, sessionClient } from "@/lib/supabase/server";
 
 export type ScanReply =
   | { ok: true; row: ScanRow; photo: string | null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; retry?: boolean };
 
 const UUID = /^[0-9a-f-]{36}$/;
 const DEVICE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -20,7 +21,11 @@ export async function scanAction(school: string, token: string, device: string, 
   if (!UUID.test(school) || !DEVICE.test(device)) return { ok: false, error: "Page invalide : rechargez." };
   const code = String(token ?? "").trim().slice(0, 200);
   const { data, error } = await (await sessionClient()).rpc("scan_card", { p_school: school, p_token: code, p_device: device });
-  if (error) return { ok: false, error: friendlyDbError(error.message) };
+  if (error) {
+    const msg = friendlyDbError(error.message);
+    // panne du service (pas un refus de la base) : le téléphone gardera le scan
+    return { ok: false, error: msg, retry: msg.startsWith("Le service est momentanément indisponible") };
+  }
   const { photo_path, ...row } = data as ScanRow & { photo_path?: string | null };
   let photo: string | null = null;
   if (withPhoto && photo_path && row.result !== "carte_inconnue") {
@@ -37,4 +42,37 @@ export async function scanCountAction(school: string): Promise<{ present: number
   const { data } = await (await sessionClient()).rpc("scan_today", { p_school: school });
   const r = Array.isArray(data) ? data[0] : null;
   return r ? { present: r.present, retard: r.retard, total: r.total } : null;
+}
+
+// ---------------------------------------------------------------------------
+// Sans internet (étape 5b)
+
+/** Liste de l'école pour le téléphone : empreinte des cartes → nom, classe (pas de photo) */
+export async function rosterAction(school: string): Promise<{ ok: true; entries: Record<string, RosterEntry> } | { ok: false; error: string }> {
+  if (!UUID.test(school)) return { ok: false, error: "Page invalide : rechargez." };
+  const { data, error } = await (await sessionClient()).rpc("scan_roster", { p_school: school });
+  if (error) return { ok: false, error: friendlyDbError(error.message) };
+  const entries: Record<string, RosterEntry> = {};
+  for (const r of (data ?? []) as (RosterEntry & { card_hash: string })[]) {
+    const { card_hash, ...e } = r;
+    entries[card_hash] = e;
+  }
+  return { ok: true, entries };
+}
+
+/** Envoi des scans faits sans internet. L'heure du téléphone est corrigée par la base. */
+export async function syncAction(school: string, device: string, phoneNow: string,
+                                 scans: { id: string; token: string; at: string }[]): Promise<{ ok: true; replies: SyncReply[] } | { ok: false; error: string; retry?: boolean }> {
+  if (!UUID.test(school) || !DEVICE.test(device) || !Array.isArray(scans) || scans.length > 200) {
+    return { ok: false, error: "Envoi invalide." };
+  }
+  const clean = scans.map((s) => ({ id: String(s.id).slice(0, 40), token: String(s.token).slice(0, 200), at: String(s.at).slice(0, 40) }));
+  const { data, error } = await (await sessionClient()).rpc("sync_offline_scans", {
+    p_school: school, p_device: device, p_phone_now: phoneNow, p_scans: clean,
+  });
+  if (error) {
+    const msg = friendlyDbError(error.message);
+    return { ok: false, error: msg, retry: msg.startsWith("Le service est momentanément indisponible") };
+  }
+  return { ok: true, replies: (data ?? []) as SyncReply[] };
 }

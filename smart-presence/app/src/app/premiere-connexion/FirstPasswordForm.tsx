@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useState } from "react";
 import { firstPasswordAction, type TeamFormState } from "../actions/team";
-import { signOutAction } from "../actions/auth";
+import { SignOutButton } from "@/components/SignOutButton";
 import { Field, FormError } from "@/components/Field";
 import { RecoveryCodes } from "@/components/RecoveryCodes";
 
@@ -39,7 +39,7 @@ export function FirstPasswordForm({ name }: { name: string }) {
         <FormError error={state.field ? null : state.error} />
         <button className="bouton" disabled={pending}>{pending ? "Enregistrement…" : "Enregistrer mon mot de passe"}</button>
       </form>
-      <form action={signOutAction}><button className="bouton discret">Se déconnecter</button></form>
+      <SignOutButton />
     </div>
   );
 }

@@ -1,15 +1,18 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { scanAction, scanCountAction } from "@/app/actions/scan";
+import { rosterAction, scanAction, scanCountAction, syncAction } from "@/app/actions/scan";
+import { MAX_BATCH, offlineView, problemsOf, rosterIsOld, type QueuedScan, type Roster } from "@/lib/scan/offline";
 import { scanView, type ScanView, type Tone } from "@/lib/scan/result";
+import { loadNotes, loadQueue, loadRoster, saveNotes, saveQueue, saveRoster, sha256Hex } from "@/lib/scan/storage";
 
 type School = { id: string; name: string; timezone: string; lateTime: string };
 type Shown = { view: ScanView; photo: string | null; withPhoto: boolean } | { error: string };
 type Detector = { detect(src: CanvasImageSource): Promise<{ rawValue: string }[]> };
 
-const HOLD_MS: Record<Tone, number> = { vert: 2200, orange: 2600, bleu: 2600, rouge: 5000 };
-const SOUND: Record<Tone, number> = { vert: 880, orange: 660, bleu: 520, rouge: 220 };
-const BUZZ: Record<Tone, number[]> = { vert: [80], orange: [80, 60, 80], bleu: [40, 40, 40], rouge: [400] };
+const HOLD_MS: Record<Tone, number> = { vert: 2200, orange: 2600, bleu: 2600, rouge: 5000, attente: 2600 };
+const SOUND: Record<Tone, number> = { vert: 880, orange: 660, bleu: 520, rouge: 220, attente: 600 };
+const BUZZ: Record<Tone, number[]> = { vert: [80], orange: [80, 60, 80], bleu: [40, 40, 40], rouge: [400], attente: [60, 60, 60] };
+const NETWORK = "réseau";   // marque d'une panne de connexion (pas une réponse de la base)
 
 /** Identifiant de ce téléphone (aléatoire, gardé sur l'appareil) : sert au contrôle des scans */
 function deviceId(): string {
@@ -38,6 +41,62 @@ export function Scanner({ school }: { school: School }) {
   const [photos, setPhotos] = useState(true);
   const [torch, setTorch] = useState<boolean | null>(null);   // null : pas de lampe sur ce téléphone
   const [online, setOnline] = useState(true);
+  const [roster, setRoster] = useState<Roster | null>(null);
+  const [queue, setQueue] = useState<QueuedScan[]>([]);
+  const [notes, setNotes] = useState<string[]>([]);
+  const [sending, setSending] = useState(false);
+  const queueRef = useRef<QueuedScan[]>([]);
+  const rosterRef = useRef<Roster | null>(null);
+  const syncing = useRef(false);
+
+  const setQ = (q: QueuedScan[]) => { queueRef.current = q; setQueue(q); saveQueue(school.id, q); };
+
+  // Liste de l'école pour le mode sans internet (renouvelée à l'ouverture, puis toutes les 30 minutes)
+  const refreshRoster = useCallback(async () => {
+    if (!navigator.onLine) return;
+    try {
+      const r = await rosterAction(school.id);
+      if (r.ok) { const ro = { savedAt: new Date().toISOString(), entries: r.entries }; rosterRef.current = ro; setRoster(ro); saveRoster(school.id, ro); }
+    } catch { /* pas d'internet : on garde l'ancienne liste */ }
+  }, [school.id]);
+
+  // Envoi des scans faits sans internet, 200 à la fois
+  const sync = useCallback(async () => {
+    if (syncing.current || queueRef.current.length === 0 || !navigator.onLine) return;
+    syncing.current = true; setSending(true);
+    try {
+      while (queueRef.current.length > 0) {
+        const batch = queueRef.current.slice(0, MAX_BATCH);
+        const r = await syncAction(school.id, deviceId(), new Date().toISOString(),
+                                   batch.map(({ id, token, at }) => ({ id, token, at })));
+        if (!r.ok && r.retry) break;   // service momentanément absent : on réessaiera sans rien dire
+        if (!r.ok) { setNotes((n) => { const m = [...n, `Envoi refusé : ${r.error}`]; saveNotes(school.id, m); return m; }); break; }
+        const done = new Set(r.replies.map((x) => x.id));
+        const found = problemsOf(r.replies, batch, school.timezone);
+        if (found.length) setNotes((n) => { const m = [...n, ...found]; saveNotes(school.id, m); return m; });
+        setQ(queueRef.current.filter((q) => !done.has(q.id)));
+        if (done.size === 0) break;
+      }
+      scanCountAction(school.id).then(setCount).catch(() => undefined);
+    } catch { /* coupure pendant l'envoi : on réessaiera (la base ne compte pas deux fois) */ }
+    finally { syncing.current = false; setSending(false); }
+  }, [school.id, school.timezone]);
+
+  useEffect(() => {
+    const ro = loadRoster(school.id); rosterRef.current = ro; setRoster(ro);
+    queueRef.current = loadQueue(school.id); setQueue(queueRef.current);
+    setNotes(loadNotes(school.id));
+    navigator.serviceWorker?.register("/sw.js").catch(() => undefined);
+    // le lecteur de QR est chargé tout de suite : il doit être sur le téléphone avant une coupure d'internet
+    if (!("BarcodeDetector" in window)) import("jsqr").catch(() => undefined);
+    refreshRoster();
+    const t1 = setInterval(refreshRoster, 30 * 60_000);
+    const t2 = setInterval(sync, 20_000);
+    const back = () => { sync(); refreshRoster(); };
+    addEventListener("online", back);
+    sync();
+    return () => { clearInterval(t1); clearInterval(t2); removeEventListener("online", back); };
+  }, [school.id, refreshRoster, sync]);
 
   useEffect(() => {
     setPhotos(localStorage.getItem("sp-photos") !== "non");
@@ -64,8 +123,22 @@ export function Scanner({ school }: { school: School }) {
     const now = Date.now();
     if (busy.current || (text === last.current.text && now - last.current.at < 5000)) return;
     busy.current = true; last.current = { text, at: now };
+    const offline = async () => {
+      const at = new Date().toISOString();
+      const hash = await sha256Hex(text.trim());
+      const view = offlineView(rosterRef.current?.entries[hash], at, queueRef.current, hash, school.timezone, school.lateTime);
+      if (view.title !== "Déjà scanné") {
+        setQ([...queueRef.current, { id: crypto.randomUUID(), token: text.trim().slice(0, 200), hash, at }]);
+      }
+      feedback(view.tone);
+      setShown({ view, photo: null, withPhoto: false });
+      timer.current = setTimeout(dismiss, HOLD_MS.attente);
+    };
+    if (!navigator.onLine) { try { await offline(); } catch { busy.current = false; } return; }
     try {
-      const r = await scanAction(school.id, text, deviceId(), photos);
+      let r: Awaited<ReturnType<typeof scanAction>>;
+      try { r = await scanAction(school.id, text, deviceId(), photos); } catch { throw new Error(NETWORK); }
+      if (!r.ok && r.retry) throw new Error(NETWORK);
       if (!r.ok) { feedback("rouge"); setShown({ error: r.error }); timer.current = setTimeout(dismiss, 4000); return; }
       const view = scanView(r.row, school.timezone);
       feedback(view.tone);
@@ -73,11 +146,10 @@ export function Scanner({ school }: { school: School }) {
       if (view.code === "present" || view.code === "retard") scanCountAction(school.id).then(setCount).catch(() => undefined);
       timer.current = setTimeout(dismiss, HOLD_MS[view.tone]);
     } catch {
-      feedback("rouge");
-      setShown({ error: navigator.onLine ? "Le service ne répond pas. Réessayez." : "Pas d'internet. Le scan sans internet arrive à l'étape suivante." });
-      timer.current = setTimeout(dismiss, 4000);
+      // Le service ne répond pas (réseau faible) : le scan est gardé sur le téléphone
+      try { await offline(); } catch { busy.current = false; }
     }
-  }, [school.id, school.timezone, photos, dismiss]);
+  }, [school.id, school.timezone, school.lateTime, photos, dismiss]);
 
   const start = async () => {
     setCamError(null);
@@ -115,7 +187,10 @@ export function Scanner({ school }: { school: School }) {
     const W = window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => Detector };
     (async () => {
       if (W.BarcodeDetector) { try { detector = new W.BarcodeDetector({ formats: ["qr_code"] }); } catch { detector = null; } }
-      if (!detector) jsQR = (await import("jsqr")).default;
+      if (!detector) {
+        try { jsQR = (await import("jsqr")).default; }
+        catch { setCamError("Lecteur de QR absent de ce téléphone : ouvrez la page une fois avec internet."); return; }
+      }
       while (!stopped) {
         await new Promise((r) => setTimeout(r, 120));
         const v = video.current;
@@ -151,7 +226,25 @@ export function Scanner({ school }: { school: School }) {
           </div>
         )}
       </div>
-      {!online && <p className="scan-hors-ligne">Pas d&apos;internet</p>}
+      {(!online || queue.length > 0) && (
+        <p className="scan-hors-ligne">
+          {!online ? "Sans internet — " : ""}
+          {queue.length > 0 ? `${queue.length} scan(s) à envoyer${sending ? " (envoi…)" : ""}` : "les scans seront gardés sur le téléphone"}
+        </p>
+      )}
+      {rosterIsOld(roster) && (
+        <p className="scan-hors-ligne alerte">
+          {roster ? "Liste de l'école ancienne (plus de 24 h)" : "Liste de l'école pas encore sur ce téléphone"} : sans internet, les noms ne
+          s&apos;afficheront pas.
+        </p>
+      )}
+      {notes.length > 0 && (
+        <div className="scan-signal" role="alert">
+          <strong>À l&apos;envoi :</strong>
+          <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+          <button className="bouton discret" onClick={() => { setNotes([]); saveNotes(school.id, []); }}>J&apos;ai vu</button>
+        </div>
+      )}
 
       <div className="scan-camera">
         <video ref={video} playsInline muted />
