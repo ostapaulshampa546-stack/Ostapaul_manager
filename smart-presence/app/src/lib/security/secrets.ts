@@ -47,3 +47,8 @@ export function hashRecoveryCode(input: string, secret: string): Buffer | null {
   const c = normalizeRecoveryCode(input);
   return c ? hmac("code-secours", c, secret) : null;
 }
+
+/** Empreinte en hexadécimal (format attendu par les relais sp_srv_ de la base). */
+export function hmacHex(purpose: HmacPurpose, value: string, secret: string): string {
+  return hmac(purpose, value, secret).toString("hex");
+}

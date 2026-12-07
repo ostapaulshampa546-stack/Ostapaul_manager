@@ -1,10 +1,10 @@
 # Étape 3 — Inscription et connexion (en français simple)
 
 **3a (faite) : la base et les règles de sécurité.** Installées dans « presence-qr-prototype », base vide.
-**3b (à faire après validation) : les écrans.**
+**3b (faite) : les écrans.** Application dans `app/`, captures dans `design/ecrans/`. Pas encore en ligne.
 
 Fichiers : `supabase/migrations/20261207000003_accounts.sql`, `app/src/lib/security/`
-Tests : 102 vérifications dans la base + 31 tests du code serveur, tous réussis.
+Tests : 111 vérifications dans la base + 44 tests du code serveur, tous réussis.
 
 ## Le principe
 - On s'inscrit avec son **numéro (+243…)** et un **mot de passe**. Aucun e-mail, aucun SMS.
@@ -53,7 +53,7 @@ Les codes de secours comptent comme des tentatives : un numéro bloqué ne peut 
 À chaque fois : inscription au journal de l'école, notification à la personne et à tous
 les propriétaires et administrateurs.
 
-## Les écrans prévus (étape 3b)
+## Les écrans (étape 3b, faits)
 1. **Inscription** : nom complet, numéro, mot de passe (deux fois), anti-robot.
 2. **Codes de secours** : les 8 codes, bouton « Imprimer », case « J'ai noté mes codes » obligatoire.
 3. **Double authentification** (propriétaire, administrateur) : scanner le QR avec l'application,
@@ -71,3 +71,28 @@ les propriétaires et administrateurs.
 Trois fonctions sont appelables par un utilisateur connecté : réinitialiser le mot de passe
 d'un membre, contester une réinitialisation, marquer une notification comme lue.
 C'est voulu : chacune vérifie elle-même les droits (rôle, double authentification, école).
+
+## Étape 3b — ce qui est fait
+- Écrans : accueil, inscription (3 étapes), codes de secours (impression, case obligatoire),
+  double authentification (QR + code à 6 chiffres, ou clé à taper), connexion, code de connexion,
+  « J'ai perdu mon téléphone », mot de passe oublié (3 niveaux + formulaire niveau 2), mon compte
+  (état de la double authentification, codes restants, notifications, nouveaux codes, déconnexion).
+- Après un refus, le nom, le numéro et le code restent remplis ; les mots de passe sont effacés.
+- Pages privées inaccessibles sans connexion ; page « Mon compte » exige le code à 6 chiffres
+  si la double authentification est active.
+- Changement de mot de passe par code de secours : les autres appareils sont déconnectés.
+- En-têtes de sécurité (HTTPS strict, interdiction d'affichage dans un cadre, politique de contenu).
+- Pages légères : environ 104 Ko au premier chargement.
+
+## Pour l'essai réel (avec l'accord de Paul)
+1. Dans Supabase → Authentication : désactiver « Allow new users to sign up » ; longueur minimale
+   du mot de passe : 10 ; vérifier que TOTP (application d'authentification) est activé.
+2. Créer un compte Cloudflare et une clé Turnstile (en attendant : clés d'essai officielles).
+3. Mettre l'application en ligne en **aperçu privé** sur Vercel, avec les secrets saisis par Paul
+   directement dans Vercel (clé serveur Supabase, SP_HMAC_SECRET, clé Turnstile) — jamais dans le chat.
+4. Premier essai : vérifier que Supabase accepte l'identifiant caché `…@telephone.smartpresence.invalid`.
+   Sinon, utiliser un sous-domaine d'OSTAPAUL MANAGER sans boîte aux lettres.
+
+## Points à revoir à l'audit de sécurité
+- La politique de contenu autorise encore les scripts « en ligne » (nécessaire à Next.js) :
+  à remplacer par des jetons uniques par page avant la mise en service.

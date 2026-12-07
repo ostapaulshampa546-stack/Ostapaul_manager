@@ -12,6 +12,11 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Matricule 7EB | 7e, cycle E (éducation de base), section B : correct | 2026-12-06 |
 | Changement de classe | Pendant l'année, l'élève garde son matricule ; son numéro n'est pas redonné | 2026-12-06 |
 | Nouvelle année | Nouveau matricule à chaque année (nouvelle classe + rang alphabétique), puis figé ; l'ancien reste dans l'historique | 2026-12-06 |
+| Fiche élève | Ni sexe ni date de naissance | 2026-12-07 |
+| Comptes (3a) | Validés : règles du mot de passe, 8 codes de secours, 3 niveaux de réinitialisation, contestation pendant 48 h | 2026-12-07 |
+| Double authentification perdue | Retirée seulement par un autre administrateur (niveau 1) ou par SMART PRESENCE (niveau 3), jamais par un code de secours | 2026-12-07 |
+| Limites | 5 erreurs / 15 min par numéro ; 30 / 15 min par adresse ; 3 inscriptions / h par appareil ; 20 / h par adresse | 2026-12-07 |
+| Anti-robot | Cloudflare Turnstile (gratuit) | 2026-12-07 |
 | Hors connexion | Oui : scans gardés sur le téléphone, affichés « À confirmer » jusqu'à l'envoi ; cartes révoquées signalées à l'envoi | 2026-12-06 |
 
 ## Encore à confirmer avec Paul
@@ -27,8 +32,9 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 ## Étape 2 — Base de données (validée le 2026-12-06)
 Voir `docs/ETAPE-2-BASE.md`. Structure installée dans « presence-qr-prototype », vide, aucune donnée.
 
-## Étape 3a — Comptes et sécurité (en attente de validation)
+## Étape 3a — Comptes et sécurité (validée le 2026-12-07)
 Voir `docs/ETAPE-3-COMPTES.md`. Installée dans « presence-qr-prototype », base vide.
 
-## Encore ouvert
-- Sexe et date de naissance de l'élève : à ajouter ou non ?
+## Étape 3b — Écrans d'inscription et de connexion (en attente de validation)
+Application dans `app/`, captures dans `design/ecrans/`. Pas encore en ligne.
+
