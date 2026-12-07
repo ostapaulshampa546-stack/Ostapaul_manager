@@ -19,10 +19,14 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <h1>{v.school.name}</h1>
       <p className="sous-titre">
         Année {v.year?.label ?? "—"} · {v.role ? ROLE_LABELS[v.role] : ""}<br />
-        Retard après {v.school.late_time.slice(0, 5)} · {v.school.max_class_size} élèves maximum par classe
+        {v.school.scan_mode === "classe" ? "Contrôle en classe (appel)" : `Contrôle à l'entrée · retard après ${v.school.late_time.slice(0, 5)}`}
+        {" · "}{v.school.max_class_size} élèves maximum par classe
       </p>
       {v.role && SCAN_ROLES.includes(v.role) && (
         <a className="bouton" href={`/ecole/${id}/scan`}>Scanner les cartes</a>
+      )}
+      {v.school.scan_mode === "classe" && v.role && (SCAN_ROLES.includes(v.role) || v.role === "enseignant") && (
+        <a className="bouton" href={`/ecole/${id}/appel`}>Faire l&apos;appel</a>
       )}
       {v.canManageStudents && v.classes.length > 0 && (
         <a className="bouton secondaire" href={`/ecole/${id}/presence`}>Présences du jour</a>

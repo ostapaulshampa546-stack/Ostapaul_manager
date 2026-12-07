@@ -26,6 +26,9 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
         {v.year?.matricules_frozen_at ? "Matricules figés" : "Matricules provisoires (ordre d'arrivée)"}
       </p>
 
+      {active.length > 0 && v.school.scan_mode === "classe" && (
+        <a className="bouton" href={`/ecole/${id}/appel/${classId}`}>Faire l&apos;appel</a>
+      )}
       {active.length > 0 && v.role && v.role !== "agent_scan" && (
         <a className="bouton" href={`/ecole/${id}/classe/${classId}/presence`}>Tableau de présence</a>
       )}

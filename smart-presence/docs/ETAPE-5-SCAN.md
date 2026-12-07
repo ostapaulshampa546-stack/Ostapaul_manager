@@ -79,3 +79,32 @@ internet coupé : lecture du QR, nom affiché, file d'attente, 2e passage, page 
 ## Pour l'audit de sécurité
 - Vider de temps en temps les reçus d'envoi (`private.offline_scan_receipts`).
 - Essai sur un vrai téléphone Android (caméra, lampe, détecteur de QR) dès la première mise en ligne privée.
+
+---
+
+# Étape 5c — Appel en classe
+
+Remarque de Paul : le contrôle peut se faire en classe, quand tous les élèves sont assis, par la personne chargée de l'appel.
+
+## Ce que fait l'école
+- **Réglages → Contrôle des présences** : « À l'entrée de l'école » (comme avant) ou « En classe (appel) ».
+  Seuls le propriétaire et les administrateurs changent ce choix ; il est inscrit au journal.
+
+## L'appel
+- Bouton **« Faire l'appel »** sur la page de l'école (et de la classe) : liste des classes que la personne peut appeler,
+  avec « 7 / 10 scannés » et « Appel terminé à 07:42 ». L'enseignant voit **seulement ses classes**.
+- La page d'appel : la caméra en haut, la liste en dessous (« Pas encore scannés » puis « Scannés »), mise à jour après chaque scan.
+- **Scanné avant la fin de l'appel = Présent** (quelle que soit l'heure).
+- **« Terminer l'appel »** (avec confirmation) : les élèves non scannés deviennent **Absents**. Une seule fois par jour et par classe.
+- **Scanné après la fin de l'appel = En retard** (par exemple par l'agent à l'entrée ou par l'enseignant).
+- Pendant l'appel d'une classe, une carte d'**une autre classe** est refusée (« Élève d'une autre classe (6PB) ») et rien n'est noté.
+- Sans internet : la liste de la **classe** est gardée sur le téléphone (comme 5b) ; les scans sont « À confirmer » puis envoyés.
+  « Terminer l'appel » demande internet.
+- Tant que l'appel n'est pas terminé, les élèves non scannés restent « Pas encore arrivé » ; l'enseignant peut écrire
+  un motif dès la fin de l'appel.
+
+## Base de données
+- `schools.scan_mode` (`entree` / `classe`), `set_scan_mode`.
+- Table `roll_calls` (classe, jour, heure de fin, auteur) ; `close_roll_call`, `roll_call_classes`.
+- `scan_card`, `scan_roster`, `sync_offline_scans` reçoivent la classe de l'appel (facultative).
+- Tests : `supabase/tests/98_roll_call.sql` (375 tests en tout, tous réussis).

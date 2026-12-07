@@ -34,3 +34,19 @@ describe("scan sans internet", () => {
     expect(p).toEqual(["TSHIBANDA Jean (07:20) : carte annulée (déclarée volée). Récupérez la carte."]);
   });
 });
+
+describe("appel en classe sans internet", () => {
+  const entry = { last_name: "BANZA", post_name: null, first_name: "Ruth", matricule: "P6A-001", cycle: "P" as const,
+                  level: 6, section: "A", option_code: null, expires_at: "2027-08-31T00:00:00Z" };
+  it("présent pendant l'appel, même après l'heure de retard", () => {
+    expect(offlineView(entry, "2026-12-08T08:00:00Z", [], "h1", "Africa/Kinshasa", "07:30", { closedAt: null }).detail).toMatch(/^Présent/);
+  });
+  it("retard après la fin de l'appel", () => {
+    const call = { closedAt: "2026-12-08T07:10:00Z" };
+    expect(offlineView(entry, "2026-12-08T07:05:00Z", [], "h1", "Africa/Kinshasa", "07:30", call).detail).toMatch(/^Présent/);
+    expect(offlineView(entry, "2026-12-08T07:20:00Z", [], "h1", "Africa/Kinshasa", "07:30", call).detail).toMatch(/^En retard/);
+  });
+  it("carte hors de la liste de la classe", () => {
+    expect(offlineView(undefined, "2026-12-08T07:20:00Z", [], "zz", "Africa/Kinshasa", "07:30", { closedAt: null }).detail).toMatch(/autre classe/);
+  });
+});

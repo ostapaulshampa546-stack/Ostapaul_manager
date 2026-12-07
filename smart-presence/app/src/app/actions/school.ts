@@ -37,10 +37,16 @@ export async function updateSettingsAction(_: SchoolFormState, f: FormData): Pro
   if (!/^\d{2}:\d{2}$/.test(late)) return { error: "Heure de retard invalide (ex. 07:30)." };
   if (!Number.isInteger(max) || max < 1 || max > 200) return { error: "L'effectif maximum doit être entre 1 et 200." };
   if (!TIMEZONES.includes(text(f, "timezone"))) return { error: "Fuseau invalide." };
+  const mode = text(f, "scanMode");
+  if (!["entree", "classe"].includes(mode)) return { error: "Choisissez où se fait le contrôle des présences." };
   const { error } = await call("update_school_settings", {
     p_school: school, p_name: text(f, "name"), p_late_time: late, p_max_class_size: max, p_timezone: text(f, "timezone"),
   });
   if (error) return { error };
+  if (mode !== text(f, "scanModeBefore")) {
+    const r = await call("set_scan_mode", { p_school: school, p_mode: mode });
+    if (r.error) return { error: r.error };
+  }
   revalidatePath(`/ecole/${school}`);
   return { ok: "Réglages enregistrés." };
 }

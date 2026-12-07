@@ -26,6 +26,8 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Absent | Non scanné : absent après l'heure de retard + 2 h ; jours passés : absent | 2026-12-07 |
 | Délai de correction | 7 jours, ensuite propriétaire et administrateurs seulement | 2026-12-07 |
 | Deux écoles | Une personne peut être dans deux écoles ; elle accepte l'invitation elle-même | 2026-12-07 |
+| Lieu du contrôle | Au choix de l'école : à l'entrée (heure du scan) ou en classe (appel : avant la fin = présent, non scanné = absent, après = retard) | 2026-12-07 |
+| Qui fait l'appel en classe | L'enseignant (ses classes seulement), l'agent de scan, le secrétariat, la direction | 2026-12-07 |
 
 ## Encore à confirmer avec Paul
 - Liste des options des humanités (proposition : liste libre, vide au départ)
@@ -88,3 +90,11 @@ Voir `docs/ETAPE-6-TABLEAUX.md`. Installée dans « presence-qr-prototype », ba
 exemples `design/exemple-tableau-presence.pdf` et `.xlsx`.
 Proposé : PDF par « Imprimer → Enregistrer en PDF » ; vue « Présences du jour » pour toute l'école ; visa de la direction sur la feuille.
 À décider : jours sans classe (week-ends, congés) ; récapitulatifs par semaine / mois / élève.
+
+## Étape 5c — Appel en classe (en attente de validation)
+Voir `docs/ETAPE-5-SCAN.md` (partie 5c). Installée dans « presence-qr-prototype », base vide. Captures 39 à 42.
+Proposé : réglage dans « Réglages » (propriétaire et administrateurs) ; pendant l'appel d'une classe, une carte d'une autre
+classe est refusée et rien n'est noté ; « Terminer l'appel » une fois par jour et par classe, après confirmation ;
+l'appel marche sans internet (liste de la classe sur le téléphone), mais « Terminer l'appel » demande internet.
+À décider : si l'appel est oublié, faut-il le terminer tout seul à une heure fixe (proposition : non, la classe reste
+« pas encore arrivé » et la direction corrige) ; un deuxième appel l'après-midi.

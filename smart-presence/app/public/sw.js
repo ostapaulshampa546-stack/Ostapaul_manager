@@ -1,12 +1,12 @@
 /*
  * SMART PRESENCE — travail sans internet (étape 5b).
- * Garde seulement : les fichiers de l'application (/_next/static) et la page de scan,
+ * Garde seulement : les fichiers de l'application (/_next/static), la page de scan et les pages d'appel,
  * pour pouvoir la rouvrir sans internet. Rien d'autre (aucune donnée d'élève, aucune photo).
  * Les pages gardées sont effacées à la déconnexion.
  */
 const STATIC = "sp-static-v1";
 const PAGES = "sp-pages";
-const SCAN_PAGE = /^\/ecole\/[0-9a-f-]{36}\/scan$/;
+const SCAN_PAGE = /^\/ecole\/[0-9a-f-]{36}\/(scan|appel\/[0-9a-f-]{36})$/;
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

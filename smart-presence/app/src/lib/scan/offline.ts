@@ -33,12 +33,14 @@ export function rosterIsOld(r: Roster | null, now = new Date()): boolean {
 
 /** Ce que voit l'agent sans internet */
 export function offlineView(entry: RosterEntry | undefined, at: string, queue: QueuedScan[], hash: string,
-                            timeZone: string, lateTime: string): ScanView {
+                            timeZone: string, lateTime: string, call?: { closedAt: string | null }): ScanView {
   const time = localTime(at, timeZone);
   const earlier = queue.find((q) => q.hash === hash && localDay(q.at, timeZone) === localDay(at, timeZone));
   if (!entry) {
     return { code: "a_confirmer", tone: "attente", title: "À confirmer", name: null, classCode: null, matricule: null, time,
-             detail: "Carte absente de la liste du téléphone (nouvelle, annulée ou d'une autre école). Vérifiée au retour d'internet." };
+             detail: call
+        ? "Carte absente de la liste de la classe (autre classe, nouvelle ou annulée). Vérifiée au retour d'internet."
+        : "Carte absente de la liste du téléphone (nouvelle, annulée ou d'une autre école). Vérifiée au retour d'internet." };
   }
   const name = [entry.last_name, entry.post_name, entry.first_name].filter(Boolean).join(" ");
   const cls = classCode({ cycle: entry.cycle, level: entry.level, section: entry.section, option_code: entry.option_code });
@@ -50,7 +52,8 @@ export function offlineView(entry: RosterEntry | undefined, at: string, queue: Q
   if (Date.parse(entry.expires_at) <= Date.parse(at)) {
     return { ...base, title: "Carte expirée", tone: "attente", time, detail: "Carte d'une année passée (à confirmer)." };
   }
-  const late = isLate(at, timeZone, lateTime);
+  // appel en classe : en retard seulement après la fin de l'appel
+  const late = call ? call.closedAt !== null && Date.parse(at) > Date.parse(call.closedAt) : isLate(at, timeZone, lateTime);
   return { ...base, title: "À confirmer", time,
            detail: `${late ? "En retard" : "Présent"} à ${time} (heure du téléphone). Envoyé au retour d'internet.` };
 }

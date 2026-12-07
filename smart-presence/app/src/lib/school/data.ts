@@ -3,7 +3,7 @@ import { sessionClient } from "../supabase/server";
 import { compareClasses, type Cycle } from "./labels";
 
 export type SchoolView = {
-  school: { id: string; name: string; late_time: string; max_class_size: number; timezone: string };
+  school: { id: string; name: string; late_time: string; max_class_size: number; timezone: string; scan_mode: "entree" | "classe" };
   year: { id: string; label: string; starts_on: string; ends_on: string; matricules_frozen_at: string | null } | null;
   role: string | null;
   canManage: boolean;
@@ -21,7 +21,7 @@ export async function loadSchool(id: string): Promise<SchoolView | null> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
   const [school, year, member, classes, options] = await Promise.all([
-    supabase.from("schools").select("id, name, late_time, max_class_size, timezone").eq("id", id).maybeSingle(),
+    supabase.from("schools").select("id, name, late_time, max_class_size, timezone, scan_mode").eq("id", id).maybeSingle(),
     supabase.from("school_years").select("id, label, starts_on, ends_on, matricules_frozen_at")
       .eq("school_id", id).eq("status", "active").maybeSingle(),
     supabase.from("school_members").select("role").eq("school_id", id).eq("user_id", user.id).maybeSingle(),
