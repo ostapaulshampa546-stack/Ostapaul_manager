@@ -60,7 +60,7 @@ select pg_temp.ok('1. présent : 07:30:59 (heure de Kinshasa)', (current_setting
 select pg_temp.ok('   avec nom, classe et matricule pour l''agent',
   (select r ->> 'last_name' = 'KABONGO' and r ->> 'first_name' = 'Grâce' and r ->> 'level' = '7' and r ->> 'section' = 'B'
           and r ->> 'matricule' like '7EB-%' from (select current_setting('t.r')::jsonb r) x));
-select pg_temp.ok('2. retard : 07:31:00', (pg_temp.scan_at(current_setting('t.c2'), '2026-12-08 07:31:00+01') ->> 'result') = 'retard');
+select pg_temp.ok('2. plus de « retard » : 07:31:00 → présent (avec son heure)', (pg_temp.scan_at(current_setting('t.c2'), '2026-12-08 07:31:00+01') ->> 'result') = 'present');
 select set_config('t.r', pg_temp.scan_at(current_setting('t.c1'), '2026-12-08 07:45:00+01')::text, false);
 select pg_temp.ok('3. déjà enregistré : 2e passage, on garde l''heure du 1er',
   (current_setting('t.r')::jsonb ->> 'result') = 'deja_enregistre'
@@ -88,7 +88,7 @@ reset role;
 select pg_temp.ok('le tableau du jour reçoit l''heure et le statut',
   (select count(*) from public.attendance where class_id = current_setting('t.k')::uuid and day = '2026-12-08') = 2
   and (select status from public.attendance a join public.enrollments e on e.id = a.enrollment_id
-       where e.student_id = current_setting('t.e2')::uuid and a.day = '2026-12-08') = 'retard');
+       where e.student_id = current_setting('t.e2')::uuid and a.day = '2026-12-08') = 'present');
 select pg_temp.ok('chaque tentative est notée (même les cartes inconnues)',
   (select count(*) from public.scan_events where school_id = current_setting('t.s')::uuid) = 9);
 select pg_temp.ok('le jeton n''est gardé nulle part en clair',
@@ -98,8 +98,8 @@ update public.attendance set status = 'absent', scanned_at = null, source = 'man
 where enrollment_id = (select id from public.enrollments where student_id = current_setting('t.e2')::uuid) and day = '2026-12-08';
 set role authenticated;
 select pg_temp.login('00000000-0000-0000-0000-0000000aa002');
-select pg_temp.ok('marqué absent puis arrivé : devient retard',
-  (pg_temp.scan_at(current_setting('t.c2'), '2026-12-08 09:00:00+01') ->> 'result') = 'retard');
+select pg_temp.ok('marqué absent puis arrivé : devient présent',
+  (pg_temp.scan_at(current_setting('t.c2'), '2026-12-08 09:00:00+01') ->> 'result') = 'present');
 -- scan hors connexion plus ancien envoyé après un scan en ligne
 select pg_temp.raises('le cœur du scan (heure libre) n''est pas appelable directement',
   $q$select private.record_scan(current_setting('t.s')::uuid, 'x', now(), null, false)$q$, 'permission denied');

@@ -15,24 +15,24 @@ function ids(f: FormData) {
   return UUID.test(school) && UUID.test(klass) && UUID.test(student) && DAY.test(day) ? { school, klass, student, day } : null;
 }
 
-/** Secrétariat et direction : présent, retard, absent, ou « automatique » (retire la correction) */
+/** Secrétariat et direction : présent, absent, ou « automatique » (retire la correction) */
 export async function setAttendanceAction(_: AttendanceFormState, f: FormData): Promise<AttendanceFormState> {
   const t = ids(f); const status = text(f, "status"); const time = text(f, "time");
   if (!t) return { error: "Ligne inconnue : rechargez la page." };
-  if (!["present", "retard", "absent", "automatique"].includes(status)) return { error: "Choisissez le statut." };
-  if ((status === "present" || status === "retard") && !TIME.test(time)) return { error: "Indiquez l'heure d'arrivée (ex. 07:45)." };
+  if (!["present", "absent", "automatique"].includes(status)) return { error: "Choisissez le statut." };
+  if (status === "present" && !TIME.test(time)) return { error: "Indiquez l'heure d'arrivée (ex. 07:45)." };
   const reason = text(f, "reason");
   if (reason.length > 200) return { error: "Motif : 200 caractères au plus." };
   const { error } = await (await sessionClient()).rpc("set_attendance", {
     p_class: t.klass, p_student: t.student, p_day: t.day, p_status: status,
-    p_time: status === "present" || status === "retard" ? time : null, p_reason: reason || null,
+    p_time: status === "present" ? time : null, p_reason: status === "absent" ? reason || null : null,
   });
   if (error) return { error: friendlyDbError(error.message) };
   revalidatePath(`/ecole/${t.school}/classe/${t.klass}/presence`);
   return { ok: "Enregistré." };
 }
 
-/** Motif d'une absence ou d'un retard (aussi l'enseignant de la classe) */
+/** Motif d'une absence (aussi l'enseignant de la classe) */
 export async function setReasonAction(_: AttendanceFormState, f: FormData): Promise<AttendanceFormState> {
   const t = ids(f); const reason = text(f, "reason");
   if (!t) return { error: "Ligne inconnue : rechargez la page." };

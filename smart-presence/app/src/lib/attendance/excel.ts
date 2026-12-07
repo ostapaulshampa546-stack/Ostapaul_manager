@@ -3,7 +3,7 @@ import ExcelJS from "exceljs";
 import { classCode, classLabel, type ClassLike } from "../school/labels";
 import { COLUMNS, exportRow, longDate, summary, type DayRow } from "./table";
 
-const FILL: Record<string, string> = { "Présent": "FFDCFCE7", "En retard": "FFFFEDD5", "Absent": "FFFEE2E2", "Pas encore arrivé": "FFF1F5F9" };
+const FILL: Record<string, string> = { "Présent": "FFDCFCE7", "Absent": "FFFEE2E2", "Pas encore arrivé": "FFF1F5F9" };
 const WIDTHS = [6, 22, 18, 18, 12, 8, 18, 40];
 
 /** Une feuille par classe : titre, résumé, puis le tableau (colonnes validées par Paul) */
@@ -15,7 +15,7 @@ function addSheet(wb: ExcelJS.Workbook, school: string, klass: ClassLike, day: s
   ws.addRow([school]).font = { bold: true, size: 14, color: { argb: "FF0B3A6E" } };
   ws.addRow([`Tableau de présence — ${classLabel(klass)} — ${longDate(day)}`]).font = { bold: true };
   const s = summary(rows);
-  ws.addRow([`${s.present} présent(s) · ${s.retard} en retard · ${s.absent} absent(s)${s.pas_encore ? ` · ${s.pas_encore} pas encore arrivé(s)` : ""} · ${s.total} élève(s)`]);
+  ws.addRow([`${s.present} présent(s) · ${s.absent} absent(s)${s.pas_encore ? ` · ${s.pas_encore} pas encore arrivé(s)` : ""} · ${s.total} élève(s)`]);
   ws.addRow([]);
   const head = ws.addRow([...COLUMNS]);
   head.font = { bold: true, color: { argb: "FFFFFFFF" } };

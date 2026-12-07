@@ -13,5 +13,5 @@ export default async function Page({ params, searchParams }: {
   const d = await loadClassDay(id, classId, jour);
   if (!d) notFound();
   return <ClassDayView id={id} classId={classId} schoolName={d.v.school.name} timezone={d.v.school.timezone}
-                       lateTime={d.v.school.late_time} role={d.v.role} klass={d.klass} day={d.day} today={d.today} rows={d.rows} />;
+                       lateTime={d.v.school.late_time} scanMode={d.v.school.scan_mode} role={d.v.role} klass={d.klass} day={d.day} today={d.today} rows={d.rows} />;
 }

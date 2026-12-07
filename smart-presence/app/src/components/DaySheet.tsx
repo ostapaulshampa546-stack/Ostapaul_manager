@@ -13,7 +13,7 @@ export function DaySheet({ school, klass, day, rows, timeZone, printedAt }: {
         <div className="droite"><strong>{classLabel(klass)}</strong><span>{longDate(day)}</span></div>
       </header>
       <p className="resume-impr">
-        Présents : <b>{s.present}</b> · En retard : <b>{s.retard}</b> · Absents : <b>{s.absent}</b>
+        Présents : <b>{s.present}</b> · Absents : <b>{s.absent}</b>
         {s.pas_encore > 0 && <> · Pas encore arrivés : <b>{s.pas_encore}</b></>} · Élèves : <b>{s.total}</b>
       </p>
       <table>

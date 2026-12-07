@@ -2,14 +2,14 @@
  * Tableau de présence d'une classe pour un jour (étape 6).
  * Colonnes validées : N°, Nom, Postnom, Prénom, Date, Heure, Statut, Motif.
  */
-export type DayStatus = "present" | "retard" | "absent" | "pas_encore";
+export type DayStatus = "present" | "absent" | "pas_encore";   // plus de « retard » (décision de Paul)
 export type DayRow = {
   n: number; student_id: string; last_name: string; post_name: string | null; first_name: string | null;
   matricule: string; scanned_at: string | null; status: DayStatus; reason: string | null; source: string | null;
 };
 
 export const STATUS_LABEL: Record<DayStatus, string> = {
-  present: "Présent", retard: "En retard", absent: "Absent", pas_encore: "Pas encore arrivé",
+  present: "Présent", absent: "Absent", pas_encore: "Pas encore arrivé",
 };
 export const SOURCE_LABEL: Record<string, string> = { scan: "scan", hors_ligne: "scan sans internet", manuel: "corrigé à la main" };
 export const COLUMNS = ["N°", "Nom", "Postnom", "Prénom", "Date", "Heure", "Statut", "Motif"] as const;
@@ -49,7 +49,7 @@ export function hourOf(iso: string | null, timeZone: string): string {
 }
 
 export function summary(rows: DayRow[]) {
-  const c = { present: 0, retard: 0, absent: 0, pas_encore: 0 } as Record<DayStatus, number>;
+  const c = { present: 0, absent: 0, pas_encore: 0 } as Record<DayStatus, number>;
   for (const r of rows) c[r.status]++;
   return { ...c, total: rows.length };
 }
@@ -68,7 +68,7 @@ export function exportRow(r: DayRow, day: string, timeZone: string): (string | n
           STATUS_LABEL[r.status], r.reason ?? ""];
 }
 
-/** Heure à partir de laquelle un élève non scanné est absent : heure de retard + 2 h (« 09:30 ») */
+/** Heure à partir de laquelle un élève non scanné est absent : début des cours + 2 h (« 09:30 ») */
 export function absentFrom(lateTime: string): string {
   const [h, m] = lateTime.split(":").map(Number);
   const t = Math.min((h ?? 0) * 60 + (m ?? 0) + 120, 23 * 60 + 59);

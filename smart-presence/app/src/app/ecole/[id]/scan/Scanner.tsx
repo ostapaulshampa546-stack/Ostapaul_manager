@@ -44,7 +44,7 @@ export function Scanner({ school, call, onScanned }: { school: School; call?: Ca
   const [on, setOn] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
-  const [count, setCount] = useState<{ present: number; retard: number; total: number } | null>(null);
+  const [count, setCount] = useState<{ present: number; total: number } | null>(null);
   const [photos, setPhotos] = useState(true);
   const [torch, setTorch] = useState<boolean | null>(null);   // null : pas de lampe sur ce téléphone
   const [online, setOnline] = useState(true);
@@ -151,7 +151,7 @@ export function Scanner({ school, call, onScanned }: { school: School; call?: Ca
       const view = scanView(r.row, school.timezone);
       feedback(view.tone);
       setShown({ view, photo: r.photo, withPhoto: photos });
-      if (view.code === "present" || view.code === "retard") {
+      if (view.code === "present") {
         if (klass) scanned.current?.(); else scanCountAction(school.id).then(setCount).catch(() => undefined);
       }
       timer.current = setTimeout(dismiss, HOLD_MS[view.tone]);
@@ -231,11 +231,11 @@ export function Scanner({ school, call, onScanned }: { school: School; call?: Ca
         <a href={klass ? `/ecole/${school.id}/appel` : `/ecole/${school.id}`} aria-label="Retour">‹</a>
         {call
           ? <div><strong>Appel {call.code}</strong>
-              <small>{closedAt ? "Appel terminé : un élève scanné maintenant est en retard" : "Scanné avant la fin de l'appel : présent"}</small></div>
-          : <div><strong>{school.name}</strong><small>Retard après {school.lateTime}</small></div>}
+              <small>{closedAt ? "Appel terminé : un élève qui arrive et est scanné passe à « Présent »" : "Scannez chaque élève présent"}</small></div>
+          : <div><strong>{school.name}</strong><small>Contrôle à l&apos;entrée</small></div>}
         {count && (
           <div className="scan-compteur" aria-label="Arrivés aujourd'hui">
-            <strong>{count.present + count.retard}</strong><small>/ {count.total}</small>
+            <strong>{count.present}</strong><small>/ {count.total}</small>
           </div>
         )}
       </div>

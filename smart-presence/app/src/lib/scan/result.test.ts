@@ -10,16 +10,16 @@ describe("écran de l'agent", () => {
     const v = scanView({ result: "present", ...eleve, first_at: "2026-12-08T06:30:59Z" }, TZ);
     expect(v).toMatchObject({ tone: "vert", title: "Présent", name: "KABONGO MUKENDI Grâce", classCode: "7EB", time: "07:30" });
   });
-  it("retard : orange", () => {
-    expect(scanView({ result: "retard", ...eleve, first_at: "2026-12-08T06:31:00Z" }, TZ))
-      .toMatchObject({ tone: "orange", detail: "Arrivé à 07:31" });
+  it("plus de retard : arrivé à 09:15, toujours présent (vert) avec l'heure", () => {
+    expect(scanView({ result: "present", ...eleve, first_at: "2026-12-08T08:15:00Z" }, TZ))
+      .toMatchObject({ tone: "vert", title: "Présent", detail: "Arrivé à 09:15" });
   });
   it("Lubumbashi : une heure de plus", () => {
     expect(scanView({ result: "present", ...eleve, first_at: "2026-12-08T05:30:00Z" }, "Africa/Lubumbashi").time).toBe("07:30");
   });
   it("déjà enregistré : heure du premier passage", () => {
-    expect(scanView({ result: "deja_enregistre", ...eleve, status: "retard", first_at: "2026-12-08T06:45:00Z" }, TZ))
-      .toMatchObject({ tone: "bleu", detail: "Déjà passé à 07:45 (en retard)" });
+    expect(scanView({ result: "deja_enregistre", ...eleve, status: "present", first_at: "2026-12-08T06:45:00Z" }, TZ))
+      .toMatchObject({ tone: "bleu", detail: "Déjà passé à 07:45" });
   });
   it("carte annulée : rouge, motif, consigne", () => {
     const v = scanView({ result: "carte_revoquee", ...eleve, revoked_reason: "volee" }, TZ);

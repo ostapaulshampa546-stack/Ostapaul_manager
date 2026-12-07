@@ -94,9 +94,9 @@ Remarque de Paul : le contrôle peut se faire en classe, quand tous les élèves
 - Bouton **« Faire l'appel »** sur la page de l'école (et de la classe) : liste des classes que la personne peut appeler,
   avec « 7 / 10 scannés » et « Appel terminé à 07:42 ». L'enseignant voit **seulement ses classes**.
 - La page d'appel : la caméra en haut, la liste en dessous (« Pas encore scannés » puis « Scannés »), mise à jour après chaque scan.
-- **Scanné avant la fin de l'appel = Présent** (quelle que soit l'heure).
+- **Scanné = Présent** (quelle que soit l'heure).
 - **« Terminer l'appel »** (avec confirmation) : les élèves non scannés deviennent **Absents**. Une seule fois par jour et par classe.
-- **Scanné après la fin de l'appel = En retard** (par exemple par l'agent à l'entrée ou par l'enseignant).
+- **Scanné après la fin de l'appel = Présent** : l'élève n'est plus absent ; son heure d'arrivée reste visible.
 - Pendant l'appel d'une classe, une carte d'**une autre classe** est refusée (« Élève d'une autre classe (6PB) ») et rien n'est noté.
 - Sans internet : la liste de la **classe** est gardée sur le téléphone (comme 5b) ; les scans sont « À confirmer » puis envoyés.
   « Terminer l'appel » demande internet.
@@ -108,3 +108,11 @@ Remarque de Paul : le contrôle peut se faire en classe, quand tous les élèves
 - Table `roll_calls` (classe, jour, heure de fin, auteur) ; `close_roll_call`, `roll_call_classes`.
 - `scan_card`, `scan_roster`, `sync_offline_scans` reçoivent la classe de l'appel (facultative).
 - Tests : `supabase/tests/98_roll_call.sql` (375 tests en tout, tous réussis).
+
+---
+
+# Plus de « retard » (décision de Paul, 2026-12-07)
+- Seulement deux statuts : **Présent** et **Absent**. L'heure d'arrivée reste dans le tableau, le PDF et l'Excel.
+- Le **motif** s'écrit seulement pour une **absence**.
+- Réglage « Heure de retard » → **« Heure de début des cours »** : à l'entrée, un élève non scanné est absent 2 h après.
+- Base : migration `20261207000015_no_late.sql` ; la base refuse désormais le statut « retard ».

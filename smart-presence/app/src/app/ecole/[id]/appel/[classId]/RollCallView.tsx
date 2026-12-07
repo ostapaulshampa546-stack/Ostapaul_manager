@@ -23,7 +23,7 @@ export function RollCallView({ initial }: { initial: RollCall }) {
   }, [school.id, klass.class_id]);
 
   const waiting = rc.rows.filter((r) => r.status === "pas_encore" || r.status === "absent");
-  const here = rc.rows.filter((r) => r.status === "present" || r.status === "retard");
+  const here = rc.rows.filter((r) => r.status === "present");
 
   const close = async () => {
     setClosing(true); setMsg(null);
@@ -52,7 +52,7 @@ export function RollCallView({ initial }: { initial: RollCall }) {
           <div className="appel-confirmer" role="alertdialog" aria-label="Terminer l'appel">
             <p>{waiting.length === 0
               ? "Tous les élèves sont scannés."
-              : `${waiting.length} élève(s) pas scanné(s) seront notés absents. Un élève scanné ensuite sera noté en retard.`}</p>
+              : `${waiting.length} élève(s) pas scanné(s) seront notés absents. Un élève qui arrive ensuite et est scanné passera à « Présent ».`}</p>
             <button className="bouton" onClick={close} disabled={closing}>{closing ? "Envoi…" : "Oui, terminer l'appel"}</button>
             <button className="bouton discret" onClick={() => setAsking(false)} disabled={closing}>Continuer à scanner</button>
           </div>

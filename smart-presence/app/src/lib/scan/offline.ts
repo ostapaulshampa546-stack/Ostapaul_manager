@@ -22,10 +22,6 @@ export function localDay(iso: string, timeZone: string): string {
   return new Date(iso).toLocaleDateString("fr-CA", { timeZone });   // AAAA-MM-JJ
 }
 
-/** Même règle que la base : retard à partir de l'heure de retard + 1 minute */
-export function isLate(iso: string, timeZone: string, lateTime: string): boolean {
-  return localTime(iso, timeZone) > lateTime.slice(0, 5);
-}
 
 export function rosterIsOld(r: Roster | null, now = new Date()): boolean {
   return !r || now.getTime() - Date.parse(r.savedAt) > ROSTER_MAX_AGE_H * 3600_000;
@@ -52,10 +48,8 @@ export function offlineView(entry: RosterEntry | undefined, at: string, queue: Q
   if (Date.parse(entry.expires_at) <= Date.parse(at)) {
     return { ...base, title: "Carte expirée", tone: "attente", time, detail: "Carte d'une année passée (à confirmer)." };
   }
-  // appel en classe : en retard seulement après la fin de l'appel
-  const late = call ? call.closedAt !== null && Date.parse(at) > Date.parse(call.closedAt) : isLate(at, timeZone, lateTime);
   return { ...base, title: "À confirmer", time,
-           detail: `${late ? "En retard" : "Présent"} à ${time} (heure du téléphone). Envoyé au retour d'internet.` };
+           detail: `Présent à ${time} (heure du téléphone). Envoyé au retour d'internet.` };
 }
 
 /** Problèmes à signaler à l'agent après l'envoi (cartes annulées surtout) */

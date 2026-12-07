@@ -5,7 +5,7 @@ import type { DayStatus } from "@/lib/attendance/table";
 
 type Props = {
   ids: { school: string; klass: string; student: string; day: string };
-  status: DayStatus; time: string; reason: string | null; lateTime: string;
+  status: DayStatus; time: string; reason: string | null;
   rights: { correct: boolean; reason: boolean };
 };
 
@@ -17,20 +17,20 @@ function Hidden({ ids }: { ids: Props["ids"] }) {
 }
 
 /** Corrections d'une ligne : motif (enseignant, secrétariat, direction) ; statut (secrétariat, direction) */
-export function RowEditor({ ids, status, time, reason, lateTime, rights }: Props) {
+export function RowEditor({ ids, status, time, reason, rights }: Props) {
   const [r1, reasonAction, p1] = useActionState<AttendanceFormState, FormData>(setReasonAction, {});
   const [r2, statusAction, p2] = useActionState<AttendanceFormState, FormData>(setAttendanceAction, {});
   const [choice, setChoice] = useState<string>(status === "pas_encore" ? "present" : status);
   const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-  const needsTime = choice === "present" || choice === "retard";
+  const needsTime = choice === "present";
 
   return (
     <div className="ligne-edition">
-      {rights.reason && status !== "present" && status !== "pas_encore" && (
+      {rights.reason && status === "absent" && (
         <form action={reasonAction}>
           <Hidden ids={ids} />
           <label className="champ">
-            <span>Motif {status === "retard" ? "du retard" : "de l'absence"}</span>
+            <span>Motif de l&apos;absence</span>
             <input type="text" name="reason" defaultValue={reason ?? ""} maxLength={200} placeholder="Ex. : malade (mot des parents)" />
           </label>
           {r1.error && <p className="message erreur" role="alert">{r1.error}</p>}
@@ -44,18 +44,18 @@ export function RowEditor({ ids, status, time, reason, lateTime, rights }: Props
           <fieldset>
             <legend>Corriger</legend>
             <div className="choix-statut">
-              {[["present", "Présent"], ["retard", "En retard"], ["absent", "Absent"], ["automatique", "Annuler la correction"]].map(([v, l]) => (
+              {[["present", "Présent"], ["absent", "Absent"], ["automatique", "Annuler la correction"]].map(([v, l]) => (
                 <label key={v}><input type="radio" name="status" value={v} checked={choice === v} onChange={() => setChoice(v!)} /> {l}</label>
               ))}
             </div>
           </fieldset>
           {needsTime && (
-            <label className="champ"><span>Heure d&apos;arrivée (retard après {lateTime})</span>
+            <label className="champ"><span>Heure d&apos;arrivée</span>
               <input type="time" name="time" defaultValue={time || now} required /></label>
           )}
-          {choice !== "automatique" && (
-            <label className="champ"><span>Motif (facultatif)</span>
-              <input type="text" name="reason" defaultValue={reason ?? ""} maxLength={200} placeholder="Ex. : carte oubliée" /></label>
+          {choice === "absent" && (
+            <label className="champ"><span>Motif de l&apos;absence (facultatif)</span>
+              <input type="text" name="reason" defaultValue={reason ?? ""} maxLength={200} placeholder="Ex. : malade (mot des parents)" /></label>
           )}
           {r2.error && <p className="message erreur" role="alert">{r2.error}</p>}
           {r2.ok && <p className="message ok">{r2.ok}</p>}

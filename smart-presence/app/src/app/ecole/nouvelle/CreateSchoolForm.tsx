@@ -30,7 +30,7 @@ export function CreateSchoolForm({ startYear }: { startYear: number }) {
           <label><input type="radio" name="timezone" value="Africa/Kinshasa" defaultChecked /><span>Kinshasa (ouest)</span></label>
           <label><input type="radio" name="timezone" value="Africa/Lubumbashi" /><span>Lubumbashi (est)</span></label>
         </div>
-        <p className="aide">L&apos;est du pays a une heure d&apos;avance : cela compte pour l&apos;heure de retard.</p>
+        <p className="aide">L&apos;est du pays a une heure d&apos;avance : cela compte pour l&apos;heure de début des cours.</p>
       </fieldset>
 
       <FormError error={state.error} />

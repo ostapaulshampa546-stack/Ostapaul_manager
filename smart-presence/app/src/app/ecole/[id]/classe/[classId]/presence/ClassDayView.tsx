@@ -3,12 +3,12 @@ import { classLabel, type ClassLike } from "@/lib/school/labels";
 import { RowEditor } from "./RowEditor";
 
 export type ClassDayProps = {
-  id: string; classId: string; schoolName: string; timezone: string; lateTime: string; role: string | null;
+  id: string; classId: string; schoolName: string; timezone: string; lateTime: string; scanMode: "entree" | "classe"; role: string | null;
   klass: ClassLike; day: string; today: string; rows: DayRow[];
 };
 
 /** Écran du tableau d'une classe pour un jour */
-export function ClassDayView({ id, classId, schoolName, timezone: tz, lateTime, role, klass, day, today, rows }: ClassDayProps) {
+export function ClassDayView({ id, classId, schoolName, timezone: tz, lateTime, scanMode, role, klass, day, today, rows }: ClassDayProps) {
   const s = summary(rows);
   const rights = rightsFor(role, day, today);
   const base = `/ecole/${id}/classe/${classId}/presence`;
@@ -31,12 +31,11 @@ export function ClassDayView({ id, classId, schoolName, timezone: tz, lateTime, 
 
       <div className="resume">
         <span className="st present">{s.present} présent(s)</span>
-        <span className="st retard">{s.retard} en retard</span>
         <span className="st absent">{s.absent} absent(s)</span>
         {s.pas_encore > 0 && <span className="st pas_encore">{s.pas_encore} pas encore arrivé(s)</span>}
       </div>
       {s.pas_encore > 0 && (
-        <p className="aide">Les élèves non scannés seront comptés absents à partir de {absentFrom(late)}.</p>
+        <p className="aide">Les élèves non scannés seront comptés absents {scanMode === "classe" ? "à la fin de l'appel" : `à partir de ${absentFrom(late)}`}.</p>
       )}
 
       <div className="exports">
@@ -58,7 +57,7 @@ export function ClassDayView({ id, classId, schoolName, timezone: tz, lateTime, 
               <p className="aide">Matricule {r.matricule}{r.source ? ` · ${SOURCE_LABEL[r.source] ?? r.source}` : ""}</p>
               {(rights.correct || rights.reason)
                 ? <RowEditor ids={{ school: id, klass: classId, student: r.student_id, day }} status={r.status}
-                             time={hourOf(r.scanned_at, tz)} reason={r.reason} lateTime={late} rights={rights} />
+                             time={hourOf(r.scanned_at, tz)} reason={r.reason} rights={rights} />
                 : <p className="aide">{day > today ? "Jour à venir." : "Correction réservée au propriétaire et aux administrateurs après 7 jours."}</p>}
             </details>
           </li>

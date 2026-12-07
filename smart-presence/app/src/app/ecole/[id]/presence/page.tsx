@@ -32,11 +32,10 @@ export default async function Page({ params, searchParams }: {
       </nav>
       <div className="resume">
         <span className="st present">{all.present} présent(s)</span>
-        <span className="st retard">{all.retard} en retard</span>
         <span className="st absent">{all.absent} absent(s)</span>
         {all.pas_encore > 0 && <span className="st pas_encore">{all.pas_encore} pas encore arrivé(s)</span>}
       </div>
-      {all.pas_encore > 0 && <p className="aide">Non scannés : comptés absents à partir de {absentFrom(d.v.school.late_time.slice(0, 5))}.</p>}
+      {all.pas_encore > 0 && <p className="aide">Non scannés : comptés absents {d.v.school.scan_mode === "classe" ? "à la fin de l'appel de leur classe" : `à partir de ${absentFrom(d.v.school.late_time.slice(0, 5))}`}.</p>}
       <div className="exports">
         <a className="bouton secondaire" href={`${base}/imprimer?jour=${d.day}`}>PDF / Imprimer (toutes les classes)</a>
         <a className="bouton secondaire" href={`${base}/excel?jour=${d.day}`} download>Excel (une feuille par classe)</a>
@@ -47,7 +46,7 @@ export default async function Page({ params, searchParams }: {
           return (
             <a key={klass.id} className="classe" href={`/ecole/${id}/classe/${klass.id}/presence?jour=${d.day}`} style={{ textDecoration: "none" }}>
               <div><strong>{classLabel(klass)}</strong>
-                <small>{s.present + s.retard} / {s.total} arrivés · {s.retard} retard(s) · {s.absent} absent(s)</small></div>
+                <small>{s.present} / {s.total} présents · {s.absent} absent(s)</small></div>
               <span aria-hidden="true">›</span>
             </a>
           );

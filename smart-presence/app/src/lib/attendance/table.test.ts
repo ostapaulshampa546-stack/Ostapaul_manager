@@ -16,8 +16,8 @@ describe("tableau du jour", () => {
   });
   it("heure de Kinshasa", () => { expect(hourOf("2026-12-07T06:18:00Z", "Africa/Kinshasa")).toBe("07:18"); });
   it("résumé du jour", () => {
-    expect(summary([row({ status: "present" }), row({ status: "retard" }), row({}), row({})]))
-      .toEqual({ present: 1, retard: 1, absent: 2, pas_encore: 0, total: 4 });
+    expect(summary([row({ status: "present" }), row({ status: "present" }), row({}), row({})]))
+      .toEqual({ present: 2, absent: 2, pas_encore: 0, total: 4 });
   });
   it("droits : secrétariat 7 jours, direction toujours, enseignant motif, agent rien, jamais le futur", () => {
     const today = "2026-12-07";
@@ -29,13 +29,13 @@ describe("tableau du jour", () => {
     expect(rightsFor("proprietaire", "2026-12-08", today)).toEqual({ correct: false, reason: false });
   });
   it("ligne exportée : N°, Nom, Postnom, Prénom, Date, Heure, Statut, Motif", () => {
-    expect(exportRow(row({ status: "retard", scanned_at: "2026-12-07T07:10:00Z", reason: "Carte oubliée" }), "2026-12-07", "Africa/Kinshasa"))
-      .toEqual([1, "KABEYA", "", "Ruth", "07/12/2026", "08:10", "En retard", "Carte oubliée"]);
+    expect(exportRow(row({ status: "present", scanned_at: "2026-12-07T07:10:00Z", reason: null }), "2026-12-07", "Africa/Kinshasa"))
+      .toEqual([1, "KABEYA", "", "Ruth", "07/12/2026", "08:10", "Présent", ""]);
   });
 });
 
 describe("absents", () => {
-  it("non scanné : absent à partir de l'heure de retard + 2 h", () => {
+  it("non scanné : absent 2 h après le début des cours", () => {
     expect(absentFrom("07:30")).toBe("09:30");
     expect(absentFrom("07:30:00")).toBe("09:30");
   });

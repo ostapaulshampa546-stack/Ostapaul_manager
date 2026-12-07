@@ -43,7 +43,7 @@ insert into public.school_members (school_id, user_id, role) values
 insert into public.class_teachers (class_id, user_id) values
   (current_setting('t.k')::uuid, '00000000-0000-0000-0000-0000000dd103'),
   (current_setting('t.k2')::uuid, '00000000-0000-0000-0000-0000000dd104');
--- heure de retard 00:00 : à l'entrée, tout scan serait « retard »
+-- heure de début 00:00
 update public.schools set late_time = '00:00' where id = current_setting('t.s')::uuid;
 set role authenticated;
 select pg_temp.login('00000000-0000-0000-0000-0000000dd102');
@@ -73,7 +73,7 @@ select pg_temp.raises('mode inconnu refusé', $q$select public.set_scan_mode(cur
 
 -- ---------------------------------------------------------------- l'appel par l'enseignant
 select pg_temp.login('00000000-0000-0000-0000-0000000dd103');
-select pg_temp.ok('l''enseignant fait l''appel de sa classe : présent, même après l''heure de retard', pg_temp.scan(current_setting('t.c1')) = 'present');
+select pg_temp.ok('l''enseignant fait l''appel de sa classe : présent', pg_temp.scan(current_setting('t.c1')) = 'present');
 select pg_temp.ok('pendant l''appel, les non-scannés sont « pas encore arrivés »', pg_temp.status_of(current_setting('t.e2')) = 'pas_encore');
 select pg_temp.raises('élève d''une autre classe : refusé, avec sa classe',
   $q$select pg_temp.scan(current_setting('t.c4'))$q$, 'autre classe (6PB)');
@@ -104,9 +104,9 @@ select pg_temp.ok('les non-scannés deviennent absents', pg_temp.status_of(curre
 select pg_temp.raises('pas deux fins d''appel le même jour',
   $q$select public.close_roll_call(current_setting('t.k')::uuid)$q$, 'déjà terminé');
 select pg_temp.login('00000000-0000-0000-0000-0000000dd105');
-select pg_temp.ok('arrivé après la fin de l''appel : retard (scanné par l''agent)', pg_temp.scan(current_setting('t.c3')) = 'retard');
+select pg_temp.ok('arrivé après la fin de l''appel : présent (n''est plus absent), scanné par l''agent', pg_temp.scan(current_setting('t.c3')) = 'present');
 select pg_temp.ok('l''agent voit le tableau en mode « en classe » (pour faire l''appel)',
-  pg_temp.status_of(current_setting('t.e3')) = 'retard');
+  pg_temp.status_of(current_setting('t.e3')) = 'present');
 select pg_temp.login('00000000-0000-0000-0000-0000000dd104');
 select pg_temp.raises('un enseignant ne termine pas l''appel d''une autre classe',
   $q$select public.close_roll_call(current_setting('t.k')::uuid)$q$, 'Réservé');
@@ -115,9 +115,8 @@ select pg_temp.ok('6PB sans fin d''appel : TSHALA « pas encore arrivé » (vu p
 select pg_temp.raises('l''enseignant de 6PB écrit un motif seulement après la fin de l''appel',
   $q$select public.set_attendance_reason(current_setting('t.k2')::uuid, current_setting('t.e4')::uuid, pg_temp.today(), 'Malade')$q$, 'pas encore compté absent');
 select pg_temp.login('00000000-0000-0000-0000-0000000dd103');
-select public.set_attendance_reason(current_setting('t.k')::uuid, current_setting('t.e3')::uuid, pg_temp.today(), 'Bus en panne');
-select pg_temp.ok('l''enseignant de 6PA écrit le motif du retard',
-  (select reason from public.class_day_table(current_setting('t.k')::uuid, pg_temp.today()) where student_id = current_setting('t.e3')::uuid) = 'Bus en panne');
+select pg_temp.raises('pas de motif pour un présent (même arrivé après l''appel)',
+  $q$select public.set_attendance_reason(current_setting('t.k')::uuid, current_setting('t.e3')::uuid, pg_temp.today(), 'Bus en panne')$q$, 'présent');
 reset role;
 select pg_temp.ok('fin de l''appel au journal', exists (select 1 from public.audit_log where action = 'appel.fin'
   and school_id = current_setting('t.s')::uuid and (details ->> 'absents')::int = 1));

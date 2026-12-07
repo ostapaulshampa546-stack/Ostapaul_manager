@@ -34,7 +34,7 @@ export async function updateSettingsAction(_: SchoolFormState, f: FormData): Pro
   const late = text(f, "lateTime");
   const max = Number(text(f, "maxClassSize"));
   if (!UUID.test(school)) return { error: "École inconnue." };
-  if (!/^\d{2}:\d{2}$/.test(late)) return { error: "Heure de retard invalide (ex. 07:30)." };
+  if (!/^\d{2}:\d{2}$/.test(late)) return { error: "Heure de début des cours invalide (ex. 07:30)." };
   if (!Number.isInteger(max) || max < 1 || max > 200) return { error: "L'effectif maximum doit être entre 1 et 200." };
   if (!TIMEZONES.includes(text(f, "timezone"))) return { error: "Fuseau invalide." };
   const mode = text(f, "scanMode");

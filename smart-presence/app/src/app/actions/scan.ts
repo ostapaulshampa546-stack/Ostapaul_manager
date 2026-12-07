@@ -42,11 +42,11 @@ export async function scanAction(school: string, token: string, device: string, 
   return { ok: true, row, photo };
 }
 
-export async function scanCountAction(school: string): Promise<{ present: number; retard: number; total: number } | null> {
+export async function scanCountAction(school: string): Promise<{ present: number; total: number } | null> {
   if (!UUID.test(school)) return null;
   const { data } = await (await sessionClient()).rpc("scan_today", { p_school: school });
   const r = Array.isArray(data) ? data[0] : null;
-  return r ? { present: r.present, retard: r.retard, total: r.total } : null;
+  return r ? { present: r.present + (r.retard ?? 0), total: r.total } : null;
 }
 
 // ---------------------------------------------------------------------------

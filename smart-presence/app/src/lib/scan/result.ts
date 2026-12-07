@@ -1,20 +1,20 @@
 /**
  * Résultat d'un scan, prêt pour l'écran de l'agent (étape 5a).
- * Six résultats : présent, retard, déjà enregistré, carte expirée, carte inconnue, carte révoquée.
+ * Cinq résultats : présent, déjà enregistré, carte expirée, carte inconnue, carte révoquée (plus de « retard »).
  */
 import { classCode, type Cycle } from "../school/labels";
 
 /** Qui scanne (choix de Paul) : pas les enseignants. La base revérifie. */
 export const SCAN_ROLES = ["proprietaire", "administrateur", "secretariat", "agent_scan"];
 
-export type ScanCode = "present" | "retard" | "deja_enregistre" | "carte_expiree" | "carte_inconnue" | "carte_revoquee" | "a_confirmer";
+export type ScanCode = "present" | "deja_enregistre" | "carte_expiree" | "carte_inconnue" | "carte_revoquee" | "a_confirmer";
 export type Tone = "vert" | "orange" | "bleu" | "rouge" | "attente";
 
 /** Ce que la base renvoie (sans le chemin de la photo, retiré par le serveur) */
 export type ScanRow = {
   result: ScanCode; student_id?: string; last_name?: string; post_name?: string | null; first_name?: string | null;
   matricule?: string; cycle?: Cycle; level?: number; section?: string; option_code?: string | null;
-  status?: "present" | "retard" | "absent" | null; first_at?: string | null; revoked_reason?: string | null;
+  status?: "present" | "absent" | null; first_at?: string | null; revoked_reason?: string | null;
 };
 
 export type ScanView = {
@@ -40,10 +40,9 @@ export function scanView(r: ScanRow, timeZone: string): ScanView {
   const base = { code: r.result, name, classCode: cls, matricule: r.matricule ?? null, time };
   switch (r.result) {
     case "present": return { ...base, tone: "vert", title: "Présent", detail: time ? `Arrivé à ${time}` : null };
-    case "retard": return { ...base, tone: "orange", title: "En retard", detail: time ? `Arrivé à ${time}` : null };
     case "deja_enregistre":
       return { ...base, tone: "bleu", title: "Déjà enregistré",
-               detail: time ? `Déjà passé à ${time}${r.status === "retard" ? " (en retard)" : ""}` : null };
+               detail: time ? `Déjà passé à ${time}` : null };
     case "carte_expiree":
       return { ...base, tone: "rouge", title: "Carte expirée", detail: "Carte d'une année passée. Envoyez l'élève au secrétariat." };
     case "carte_revoquee":

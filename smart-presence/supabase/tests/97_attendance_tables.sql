@@ -111,9 +111,11 @@ select pg_temp.raises('enseignant d''une autre classe : pas de motif',
 
 -- ---------------------------------------------------------------- corrections (secrétariat, direction)
 select pg_temp.login('00000000-0000-0000-0000-0000000cc102');
-select public.set_attendance(current_setting('t.k')::uuid, current_setting('t.e3')::uuid, pg_temp.today() - 1, 'retard', '08:10', 'Carte oubliée');
-select pg_temp.ok('carte oubliée : le secrétariat marque « retard » à 08:10, heure de Kinshasa',
-  (select status = 'retard' and source = 'manuel' and reason = 'Carte oubliée'
+select pg_temp.raises('« retard » n''existe plus',
+  $q$select public.set_attendance(current_setting('t.k')::uuid, current_setting('t.e3')::uuid, pg_temp.today() - 1, 'retard', '08:10')$q$, 'Statut inconnu');
+select public.set_attendance(current_setting('t.k')::uuid, current_setting('t.e3')::uuid, pg_temp.today() - 1, 'present', '08:10', 'Carte oubliée');
+select pg_temp.ok('carte oubliée : le secrétariat marque « présent » à 08:10, heure de Kinshasa',
+  (select status = 'present' and source = 'manuel' and reason = 'Carte oubliée'
           and scanned_at = ((pg_temp.today() - 1) + time '08:10') at time zone 'Africa/Kinshasa'
    from pg_temp.row_of(pg_temp.today() - 1, current_setting('t.e3')) as (status text, reason text, source text, scanned_at timestamptz)));
 select public.set_attendance(current_setting('t.k')::uuid, current_setting('t.e1')::uuid, pg_temp.today() - 1, 'absent', null, 'Erreur de scan');

@@ -5,7 +5,7 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Sujet | Décision | Date |
 |---|---|---|
 | Architecture | Projet séparé, sa propre base Supabase | 2026-12-06 |
-| Heure de retard | 07:30 par défaut, modifiable par chaque école | 2026-12-06 |
+| Heure de début des cours (ancienne « heure de retard ») | 07:30 par défaut, modifiable par chaque école | 2026-12-06 |
 | Colonnes du tableau | N°, Nom, Postnom, Prénom, Date, Heure, Statut, Motif | 2026-12-06 |
 | Carte | Validée (étape 1), bandeau « CARTE D'ÉLÈVE » gardé, pas de logo pour l'instant | 2026-12-06 |
 | Base de données | Projet Supabase « presence-qr-prototype » (réf. tdovgvvxfbjpjezufros) | 2026-12-06 |
@@ -20,13 +20,14 @@ Projet séparé d'OSTAPAUL MANAGER (dossier `smart-presence/`, base Supabase dé
 | Arrivée dans l'équipe | L'administrateur crée le compte (numéro, nom, rôle) ; mot de passe provisoire affiché une fois, à changer à la première connexion | 2026-12-07 |
 | Hors connexion | Oui : scans gardés sur le téléphone, affichés « À confirmer » jusqu'à l'envoi ; cartes révoquées signalées à l'envoi | 2026-12-06 |
 | Qui scanne | Agent de scan, secrétariat, administrateurs, propriétaire ; pas les enseignants | 2026-12-07 |
-| Retard | À partir de l'heure de retard + 1 minute (07:30 → retard dès 07:31) | 2026-12-07 |
+| Retard | **Supprimé** (décision de Paul) : seulement Présent / Absent ; l'heure d'arrivée reste visible ; « heure de retard » devient « heure de début des cours » | 2026-12-07 |
 | Scan hors connexion | Le téléphone garde nom + classe + empreinte des cartes (pas de photo), effacés à la déconnexion | 2026-12-07 |
 | Corrections du tableau | Secrétariat et direction corrigent ; l'enseignant écrit le motif seulement | 2026-12-07 |
-| Absent | Non scanné : absent après l'heure de retard + 2 h ; jours passés : absent | 2026-12-07 |
+| Motif | Seulement pour une absence | 2026-12-07 |
+| Absent | Non scanné : à l'entrée, absent 2 h après le début des cours ; en classe, absent à la fin de l'appel ; jours passés : absent | 2026-12-07 |
 | Délai de correction | 7 jours, ensuite propriétaire et administrateurs seulement | 2026-12-07 |
 | Deux écoles | Une personne peut être dans deux écoles ; elle accepte l'invitation elle-même | 2026-12-07 |
-| Lieu du contrôle | Au choix de l'école : à l'entrée (heure du scan) ou en classe (appel : avant la fin = présent, non scanné = absent, après = retard) | 2026-12-07 |
+| Lieu du contrôle | Au choix de l'école : à l'entrée ou en classe (appel : scanné = présent, non scanné à la fin de l'appel = absent, scanné après = présent) | 2026-12-07 |
 | Qui fait l'appel en classe | L'enseignant (ses classes seulement), l'agent de scan, le secrétariat, la direction | 2026-12-07 |
 
 ## Encore à confirmer avec Paul
