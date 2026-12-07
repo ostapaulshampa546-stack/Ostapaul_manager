@@ -105,7 +105,12 @@ l'appel marche sans internet (liste de la classe sur le téléphone), mais « Te
 À décider : si l'appel est oublié, faut-il le terminer tout seul à une heure fixe (proposition : non, la classe reste
 « pas encore arrivé » et la direction corrige) ; un deuxième appel l'après-midi.
 
-## Étape 7 — Fin d'année (en attente de validation)
+## Étape 7 — Fin d'année (validée le 2026-12-07)
 Voir `docs/ETAPE-7-FIN-ANNEE.md`. Installée dans « presence-qr-prototype », base vide. Captures 43 à 45.
 À faire ensuite : récapitulatifs semaine / mois / élève et jours sans classe (validés, pas encore construits) ;
 consulter une année archivée.
+
+## Étape 8 — Site vitrine (en attente de validation)
+Voir `docs/ETAPE-8-VITRINE.md`. Rien n'est en ligne. Captures 46 à 49.
+Proposé : carte 3D en CSS (pas de bibliothèque 3D), image fixe sur téléphone lent ; aucun prix ni témoignage affiché.
+À décider : coordonnées en bas de page (nom OSTAPAUL MANAGER, numéro WhatsApp, ville ?).

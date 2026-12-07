@@ -320,3 +320,44 @@ body:has(.scan) header, body:has(.scan) footer { display: none; }
 .placer { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .placer select { min-height: 44px; padding: 0 8px; border: 2px solid #c7d6e6; border-radius: 10px; font: inherit; }
 ul.message { padding-left: 28px; }
+
+/* Étape 8 : site vitrine (carte 3D en CSS, image fixe sur téléphone lent) */
+main:has(.vitrine) { max-width: none; padding: 0; }
+.vitrine { max-width: 980px; margin: 0 auto; padding: 18px 16px 32px; }
+.vitrine-haut { display: grid; gap: 18px; align-items: center; }
+@media (min-width: 760px) { .vitrine-haut { grid-template-columns: 1fr 1fr; } }
+.vitrine-texte h1 { font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.1; margin: 8px 0 10px; }
+.vitrine-texte p { color: var(--gris); font-size: 1.1rem; margin: 0 0 14px; }
+.vitrine-actions { display: grid; gap: 8px; }
+.vitrine-scene { display: block; width: 100%; height: 300px; border: 0; background: transparent; perspective: 1100px; cursor: pointer;
+  position: relative; padding: 0; }
+.vitrine-flotte { position: absolute; left: 50%; top: 46%; width: 85.6mm; height: 54mm; margin: -27mm 0 0 -42.8mm;
+  animation: vitrine-flotte 4s ease-in-out infinite; }
+.vitrine-carte { display: block; width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+  animation: vitrine-tourne 9s cubic-bezier(.6, 0, .4, 1) infinite; }
+.vitrine-scene.pause .vitrine-carte, .vitrine-scene.pause .vitrine-flotte { animation-play-state: paused; }
+.vitrine-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 3.18mm;
+  box-shadow: 0 18px 40px rgba(11, 58, 110, .22); }
+.vitrine-face .cr80 { border: 0; }
+.vitrine-dos { transform: rotateY(180deg); }
+.vitrine-ombre { position: absolute; left: 50%; bottom: 14px; width: 220px; height: 18px; margin-left: -110px; border-radius: 50%;
+  background: rgba(11, 58, 110, .14); filter: blur(6px); animation: vitrine-ombre 4s ease-in-out infinite; }
+@keyframes vitrine-tourne { 0%, 30% { transform: rotateY(-12deg) rotateX(6deg); } 50%, 80% { transform: rotateY(168deg) rotateX(6deg); }
+  100% { transform: rotateY(348deg) rotateX(6deg); } }
+@keyframes vitrine-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes vitrine-ombre { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.85); opacity: .7; } }
+.vitrine-fixe { display: grid; gap: 10px; justify-items: center; }
+.vitrine-fixe .cr80 { box-shadow: 0 8px 20px rgba(11, 58, 110, .18); border: 0; }
+@media (prefers-reduced-motion: reduce) { .vitrine-carte, .vitrine-flotte, .vitrine-ombre { animation: none; } }
+.vitrine-atouts { list-style: none; padding: 0; margin: 22px 0; display: grid; gap: 10px; }
+@media (min-width: 760px) { .vitrine-atouts { grid-template-columns: repeat(3, 1fr); } }
+.vitrine-atouts li { background: var(--blanc); border-radius: var(--rayon); padding: 14px; border-top: 6px solid var(--ciel); }
+.vitrine-atouts strong { display: block; font-size: 1.1rem; } .vitrine-atouts span { color: var(--gris); }
+.vitrine-parcours { background: var(--blanc); border-radius: var(--rayon); padding: 18px 16px; }
+.vitrine-parcours h2 { margin: 0 0 12px; font-size: 1.5rem; }
+.vitrine-parcours ol { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 12px; }
+.vitrine-parcours li { display: flex; gap: 12px; align-items: flex-start; }
+.vitrine-parcours p { margin: 2px 0 0; color: var(--gris); }
+.vitrine-num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ciel); display: grid; place-items: center;
+  font-weight: 800; font-size: 1.2rem; }
+.vitrine-pied { text-align: center; color: var(--gris); font-size: .9rem; margin-top: 22px; }
