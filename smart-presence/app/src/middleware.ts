@@ -4,7 +4,7 @@ type CookieList = { name: string; value: string; options: CookieOptions }[];
 import { NextResponse, type NextRequest } from "next/server";
 
 const DEVICE_COOKIE = "sp_appareil";
-const PRIVATE = ["/accueil", "/securite"];
+const PRIVATE = ["/accueil", "/securite", "/ecole"];
 
 function randomId(): string {
   const b = new Uint8Array(32);

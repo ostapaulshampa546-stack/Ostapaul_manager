@@ -35,6 +35,9 @@ Voir `docs/ETAPE-2-BASE.md`. Structure installée dans « presence-qr-prototype 
 ## Étape 3a — Comptes et sécurité (validée le 2026-12-07)
 Voir `docs/ETAPE-3-COMPTES.md`. Installée dans « presence-qr-prototype », base vide.
 
-## Étape 3b — Écrans d'inscription et de connexion (en attente de validation)
+## Étape 3b — Écrans d'inscription et de connexion (validée le 2026-12-07)
 Application dans `app/`, captures dans `design/ecrans/`. Pas encore en ligne.
 
+
+## Étape 4a — École, réglages, options, classes (en attente de validation)
+Voir `docs/ETAPE-4-ECOLE.md`. Installée dans « presence-qr-prototype », base vide. Captures 10 à 13 dans `design/ecrans/`.

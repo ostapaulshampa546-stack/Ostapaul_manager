@@ -1,10 +1,13 @@
 /** En-têtes de sécurité envoyés avec chaque page. */
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
+// En développement seulement, Next.js a besoin d'évaluer du code (rechargement à chaud).
+const devEval = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
+
 const csp = [
   "default-src 'self'",
   // Next.js injecte des scripts en ligne ; Turnstile (anti-robot) vient de Cloudflare.
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+  `script-src 'self' 'unsafe-inline'${devEval} https://challenges.cloudflare.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",

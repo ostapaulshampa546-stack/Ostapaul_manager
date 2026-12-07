@@ -57,3 +57,22 @@ input[aria-invalid=true] { border-color: var(--rouge); }
   body { background: #fff; } .bandeau, .bouton, .case, .liens, .ne-pas-imprimer { display: none !important; }
   .carte { box-shadow: none; } .codes li { border: 1px solid #000; }
 }
+input[type=number], input[type=time], input[type=date], select {
+  width: 100%; font-size: 1.15rem; padding: 12px; border: 2px solid var(--ciel-fort); border-radius: 10px;
+  color: var(--fonce); background: var(--blanc); min-height: 52px;
+}
+fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { font-weight: 700; margin-bottom: 6px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix label { margin: 0; font-weight: 700; }
+.choix input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choix span { display: inline-block; min-width: 52px; min-height: 48px; line-height: 44px; padding: 0 14px; text-align: center;
+  border: 2px solid var(--ciel-fort); border-radius: 10px; background: var(--blanc); cursor: pointer; }
+.choix input:checked + span { background: var(--fonce); color: var(--blanc); border-color: var(--fonce); }
+.choix input:focus-visible + span { outline: 3px solid var(--fonce); outline-offset: 2px; }
+.groupe { margin-top: 18px; } .groupe h2 { font-size: 1.1rem; margin: 0 0 6px; padding: 6px 10px; background: var(--ciel); border-radius: 8px; }
+.classe { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 4px; border-bottom: 1px solid #e3eef7; }
+.classe small { color: var(--gris); display: block; }
+.mini { background: transparent; border: 2px solid var(--rouge); color: var(--rouge); border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: .95rem; min-height: 40px; }
+.tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.tuiles a { display: block; background: var(--ciel); border-radius: 12px; padding: 14px 10px; text-align: center; text-decoration: none; font-weight: 800; min-height: 64px; }
+.fil { font-size: .95rem; margin: 0 0 10px; } .fil a { font-weight: 600; }

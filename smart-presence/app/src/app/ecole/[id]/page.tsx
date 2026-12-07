@@ -1,0 +1,39 @@
+import { notFound } from "next/navigation";
+import { loadSchool } from "@/lib/school/data";
+import { ClassList } from "./ClassList";
+import { ROLE_LABELS } from "@/lib/school/labels";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Mon école — SMART PRESENCE" };
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const v = await loadSchool(id);
+  if (!v) notFound();
+  const total = v.classes.reduce((n, c) => n + c.students, 0);
+  return (
+    <div className="carte">
+      <p className="fil"><a href="/accueil">Mon compte</a> › École</p>
+      <h1>{v.school.name}</h1>
+      <p className="sous-titre">
+        Année {v.year?.label ?? "—"} · {v.role ? ROLE_LABELS[v.role] : ""}<br />
+        Retard après {v.school.late_time.slice(0, 5)} · {v.school.max_class_size} élèves maximum par classe
+      </p>
+      <div className="ligne"><span>Classes</span><strong>{v.classes.length}</strong></div>
+      <div className="ligne"><span>Élèves</span><strong>{total}</strong></div>
+
+      {v.canManage && (
+        <div className="tuiles">
+          <a href={`/ecole/${id}/classes`}>Ajouter des classes</a>
+          <a href={`/ecole/${id}/options`}>Options des humanités</a>
+          <a href={`/ecole/${id}/reglages`}>Réglages</a>
+          <a aria-disabled="true" style={{ opacity: 0.5 }} title="Prochaine étape">Équipe (bientôt)</a>
+        </div>
+      )}
+
+      {v.classes.length === 0
+        ? <p className="message info">Aucune classe pour l&apos;instant.{v.canManage ? " Commencez par « Ajouter des classes »." : ""}</p>
+        : <ClassList schoolId={id} classes={v.classes} canManage={v.canManage} />}
+    </div>
+  );
+}
