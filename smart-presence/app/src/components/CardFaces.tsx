@@ -10,7 +10,7 @@ export function CardFront({ sheet, card }: { sheet: CardSheet; card: PrintedCard
           {card.hasPhoto
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={`/photo/${card.studentId}`} alt="" />
-            : <svg viewBox="0 0 84 108" aria-hidden="true"><rect width="84" height="108" fill="#EEF7FC" /><circle cx="42" cy="40" r="18" fill="#9AD8F5" /><path d="M10 108c2-24 15-36 32-36s30 12 32 36z" fill="#9AD8F5" /></svg>}
+            : <svg viewBox="0 0 84 108" aria-hidden="true"><rect width="84" height="108" fill="#E8F0FB" /><circle cx="42" cy="40" r="18" fill="#1565C0" /><path d="M10 108c2-24 15-36 32-36s30 12 32 36z" fill="#1565C0" /></svg>}
         </div>
         <dl>
           <dt>Nom</dt><dd>{card.lastName}</dd>
