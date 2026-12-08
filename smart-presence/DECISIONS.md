@@ -114,3 +114,7 @@ consulter une année archivée.
 Voir `docs/ETAPE-8-VITRINE.md`. Rien n'est en ligne. Captures 46 à 49.
 Proposé : carte 3D en CSS (pas de bibliothèque 3D), image fixe sur téléphone lent ; aucun prix ni témoignage affiché.
 À décider : coordonnées en bas de page (nom OSTAPAUL MANAGER, numéro WhatsApp, ville ?).
+
+## Étape 9 — Audit de sécurité (en attente de validation)
+Voir `docs/ETAPE-9-SECURITE.md`. Corrections installées dans « presence-qr-prototype » (base vide). Rien n'est en ligne.
+À décider : mise à jour de Next.js 16 plus tard ; date de la première mise en ligne privée pour l'essai Android.

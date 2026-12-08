@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 type CookieList = { name: string; value: string; options: CookieOptions }[];
 import { NextResponse, type NextRequest } from "next/server";
+import { buildCsp, makeNonce } from "@/lib/security/csp";
 
 const DEVICE_COOKIE = "sp_appareil";
 const PRIVATE = ["/accueil", "/securite", "/ecole", "/premiere-connexion"];
@@ -13,7 +14,16 @@ function randomId(): string {
 }
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // 0. Jeton unique de la page pour la politique de contenu (lu par Next.js pour ses propres scripts)
+  const nonce = makeNonce();
+  const csp = buildCsp(nonce, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", process.env.NODE_ENV !== "production");
+  const next = () => {
+    const headers = new Headers(request.headers);   // reprend les cookies mis à jour
+    headers.set("x-nonce", nonce);
+    headers.set("Content-Security-Policy", csp);
+    return NextResponse.next({ request: { headers } });
+  };
+  let response = next();
 
   // 1. Identifiant anonyme de l'appareil (limite d'inscriptions par appareil)
   const device = request.cookies.get(DEVICE_COOKIE)?.value;
@@ -23,6 +33,7 @@ export async function middleware(request: NextRequest) {
         httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365,
       });
     }
+    res.headers.set("Content-Security-Policy", csp);
     return res;
   };
 
@@ -38,7 +49,7 @@ export async function middleware(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll: (list: CookieList) => {
           for (const c of list) request.cookies.set(c.name, c.value);
-          response = NextResponse.next({ request });
+          response = next();
           for (const c of list) response.cookies.set(c.name, c.value, c.options);
         },
       },

@@ -86,7 +86,9 @@ select pg_temp.ok('   un scan fait AVANT l''annulation (hors connexion) reste va
 -- ---------------------------------------------------------------- tableau et contrôle
 reset role;
 select pg_temp.ok('le tableau du jour reçoit l''heure et le statut',
-  (select count(*) from public.attendance where class_id = current_setting('t.k')::uuid and day = '2026-12-08') = 2
+  (select count(*) from public.attendance a join public.enrollments e on e.id = a.enrollment_id
+          where a.class_id = current_setting('t.k')::uuid and a.day = '2026-12-08'
+            and e.student_id <> current_setting('t.e3')::uuid) = 2  -- la 3e carte est scannée « maintenant » (date du jour)
   and (select status from public.attendance a join public.enrollments e on e.id = a.enrollment_id
        where e.student_id = current_setting('t.e2')::uuid and a.day = '2026-12-08') = 'present');
 select pg_temp.ok('chaque tentative est notée (même les cartes inconnues)',
